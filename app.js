@@ -496,19 +496,19 @@
                     </small>
                 </td>
                 <td data-label="Entrada maÃ±ana">
-                    <input type="time" aria-label="Entrada maÃ±ana ${fechaFormateada}">
+                    <input type="time" data-gps-campo="entradaM" aria-label="Entrada maÃ±ana ${fechaFormateada}">
                     <button class="ahora" type="button">Ahora</button>
                 </td>
                 <td data-label="Salida maÃ±ana">
-                    <input type="time" aria-label="Salida maÃ±ana ${fechaFormateada}">
+                    <input type="time" data-gps-campo="salidaM" aria-label="Salida maÃ±ana ${fechaFormateada}">
                     <button class="ahora" type="button">Ahora</button>
                 </td>
                 <td data-label="Entrada tarde">
-                    <input type="time" aria-label="Entrada tarde ${fechaFormateada}">
+                    <input type="time" data-gps-campo="entradaT" aria-label="Entrada tarde ${fechaFormateada}">
                     <button class="ahora" type="button">Ahora</button>
                 </td>
                 <td data-label="Salida tarde">
-                    <input type="time" aria-label="Salida tarde ${fechaFormateada}">
+                    <input type="time" data-gps-campo="salidaT" aria-label="Salida tarde ${fechaFormateada}">
                     <button class="ahora" type="button">Ahora</button>
                 </td>
                 <td class="totalHoras" data-label="Total horas">0:00</td>
@@ -573,14 +573,17 @@
         });
 
         fila.querySelectorAll(".ahora").forEach(btn => {
-            btn.addEventListener("click", () => {
+            btn.addEventListener("click", async () => {
                 const input = btn.parentElement.querySelector("input[type='time']");
                 const ahora = new Date();
                 const h = String(ahora.getHours()).padStart(2, "0");
                 const m = String(ahora.getMinutes()).padStart(2, "0");
 
                 input.value = `${h}:${m}`;
-                guardarGPS(fila);
+                const resultadoGPS = await guardarGPS(fila, input.dataset.gpsCampo);
+                if (!resultadoGPS.ok) {
+                    alert(resultadoGPS.mensaje);
+                }
                 marcarCambioLocal(fila);
             });
         });
@@ -679,16 +682,67 @@
         return Math.max(0, diferencia);
     }
 
-    function guardarGPS(fila) {
-        if (!navigator.geolocation) return;
-        navigator.geolocation.getCurrentPosition(pos => {
-            fila.dataset.gps = JSON.stringify({
-                lat: pos.coords.latitude,
-                lon: pos.coords.longitude,
-                fecha: new Date().toISOString()
+    function guardarGPS(fila, campo) {
+        if (!navigator.geolocation) {
+            return Promise.resolve({
+                ok: false,
+                mensaje: "No se pudo obtener la ubicación: este dispositivo o navegador no permite geolocalización."
             });
-            guardarDatos();
+        }
+
+        return new Promise(resolve => {
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    const gps = leerGPSFila(fila);
+                    gps[campo || "general"] = {
+                        lat: pos.coords.latitude,
+                        lon: pos.coords.longitude,
+                        precision: pos.coords.accuracy,
+                        fecha: new Date().toISOString()
+                    };
+                    fila.dataset.gps = JSON.stringify(gps);
+                    resolve({ ok: true });
+                },
+                error => {
+                    resolve({
+                        ok: false,
+                        mensaje: mensajeErrorGPS(error)
+                    });
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
         });
+    }
+
+    function leerGPSFila(fila) {
+        if (!fila.dataset.gps) return {};
+
+        try {
+            const gps = JSON.parse(fila.dataset.gps);
+            return gps && typeof gps === "object" ? gps : {};
+        } catch {
+            return {};
+        }
+    }
+
+    function mensajeErrorGPS(error) {
+        if (error?.code === 1) {
+            return "Hora guardada, pero no se pudo guardar la ubicación porque el permiso de GPS fue denegado.";
+        }
+
+        if (error?.code === 2) {
+            return "Hora guardada, pero no se pudo obtener la ubicación en este momento.";
+        }
+
+        if (error?.code === 3) {
+            return "Hora guardada, pero el GPS tardó demasiado en responder.";
+        }
+
+        return "Hora guardada, pero no se pudo guardar la ubicación.";
     }
 
     function recogerDatos() {
@@ -1057,7 +1111,9 @@
         fila.querySelector("textarea").value = dato.observacion || "";
 
         if (dato.gps) {
-            fila.dataset.gps = dato.gps;
+            fila.dataset.gps = typeof dato.gps === "string"
+                ? dato.gps
+                : JSON.stringify(dato.gps);
         } else {
             delete fila.dataset.gps;
         }
