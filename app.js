@@ -578,12 +578,25 @@
                 const ahora = new Date();
                 const h = String(ahora.getHours()).padStart(2, "0");
                 const m = String(ahora.getMinutes()).padStart(2, "0");
+                const horaFichaje = `${h}:${m}`;
 
-                input.value = `${h}:${m}`;
+                input.value = horaFichaje;
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+                input.dispatchEvent(new Event("change", { bubbles: true }));
+                marcarCambioLocal(fila);
+
+                btn.disabled = true;
                 const resultadoGPS = await guardarGPS(fila, input.dataset.gpsCampo);
+                btn.disabled = false;
+
+                if (input.value !== horaFichaje) {
+                    input.value = horaFichaje;
+                }
+
                 if (!resultadoGPS.ok) {
                     alert(resultadoGPS.mensaje);
                 }
+
                 marcarCambioLocal(fila);
             });
         });
