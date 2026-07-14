@@ -32,14 +32,16 @@
 
     const STORAGE_JORNADAS = "jornadasPorPeriodo";
     const STORAGE_PERIODO_ACTIVO = "periodoActivo";
+    const APP_VERSION = "20260714-2";
     const RETRASO_SINCRONIZACION_MS = 1500;
     let periodoEnPantalla = "";
     let temporizadorSincronizacion = null;
     let hayCambiosLocalesPendientes = false;
     let cargaAutomaticaEnCurso = false;
 
-    // Inicializar desplegable de aÃ±os dinÃ¡micamente
+    // Inicializar desplegable de años dinámicamente
     inicializarSelectorAnios();
+    comprobarActualizacionApp();
 
     btnAccionesMenu.addEventListener("click", () => {
         const abierto = accionesPanel.classList.toggle("abierto");
@@ -108,6 +110,28 @@
         estadoGuardado.dataset.tipo = tipo;
     }
 
+    async function comprobarActualizacionApp() {
+        try {
+            const respuesta = await fetch(`app-version.json?v=${Date.now()}`, { cache: "no-store" });
+            if (!respuesta.ok) return;
+
+            const info = await respuesta.json();
+            const versionPublicada = String(info.version || "");
+
+            if (versionPublicada && versionPublicada !== APP_VERSION) {
+                const recargar = confirm("Hay una nueva versión de la app. ¿Quieres actualizar ahora?");
+
+                if (recargar) {
+                    window.location.reload();
+                } else {
+                    actualizarEstadoGuardado("Hay una actualización pendiente", "local");
+                }
+            }
+        } catch (error) {
+            console.warn("No se pudo comprobar la versión de la app", error);
+        }
+    }
+
     function marcarCambioLocal(fila = null) {
         if (fila) {
             calcularHorasFila(fila);
@@ -152,7 +176,7 @@
 
     async function actualizarEstadoSesion() {
         if (!supabaseClient) {
-            authStatus.textContent = "Supabase no estÃ¡ disponible";
+            authStatus.textContent = "Supabase no está disponible";
             return null;
         }
 
@@ -160,8 +184,8 @@
         const user = data.session?.user || null;
 
         authStatus.textContent = user
-            ? `SesiÃ³n iniciada: ${user.email}`
-            : "Sin iniciar sesiÃ³n";
+            ? `Sesión iniciada: ${user.email}`
+            : "Sin iniciar sesión";
 
         document.querySelector(".authPanel").classList.toggle("sesionActiva", Boolean(user));
         btnLogout.disabled = !user;
@@ -242,7 +266,7 @@
         const password = authPassword.value;
 
         if (!email || !password) {
-            alert("Introduce email y contraseÃ±a");
+            alert("Introduce email y contraseña");
             return;
         }
 
@@ -252,7 +276,7 @@
         });
 
         if (error) {
-            alert(`No se pudo iniciar sesiÃ³n: ${error.message}`);
+            alert(`No se pudo iniciar sesión: ${error.message}`);
             return;
         }
 
@@ -270,7 +294,7 @@
         const perfil = obtenerPerfilFormulario();
 
         if (!email || !password || !perfil.nombre_completo || !perfil.dni_nie) {
-            alert("Introduce email, contraseÃ±a, nombre completo y DNI/NIE");
+            alert("Introduce email, contraseña, nombre completo y DNI/NIE");
             return;
         }
 
@@ -296,7 +320,7 @@
             await guardarPerfilUsuario(user, perfil);
         }
         actualizarEstadoGuardado("Cuenta creada", "nube");
-        alert("Cuenta creada. Si Supabase te envÃ­a un email de confirmaciÃ³n, confÃ­rmalo antes de entrar.");
+        alert("Cuenta creada. Si Supabase te envía un email de confirmación, confírmalo antes de entrar.");
     }
 
     async function cerrarSesion() {
@@ -312,8 +336,8 @@
         limpiarPantalla();
 
         alert(guardadoEnNube
-            ? "Datos guardados en la nube. SesiÃ³n cerrada."
-            : "SesiÃ³n cerrada.");
+            ? "Datos guardados en la nube. Sesión cerrada."
+            : "Sesión cerrada.");
     }
 
     async function limpiarPeriodo() {
@@ -324,7 +348,7 @@
             return;
         }
 
-        const confirmado = confirm(`Vas a borrar los datos del periodo ${periodo}. Esta acciÃ³n no se puede deshacer. Â¿Continuar?`);
+        const confirmado = confirm(`Vas a borrar los datos del periodo ${periodo}. Esta acción no se puede deshacer. ¿Continuar?`);
 
         if (!confirmado) return;
 
@@ -495,12 +519,12 @@
                         ${nombreDia(fecha)}
                     </small>
                 </td>
-                <td data-label="Entrada maÃ±ana">
-                    <input type="time" data-gps-campo="entradaM" aria-label="Entrada maÃ±ana ${fechaFormateada}">
+                <td data-label="Entrada mañana">
+                    <input type="time" data-gps-campo="entradaM" aria-label="Entrada mañana ${fechaFormateada}">
                     <button class="ahora" type="button">Ahora</button>
                 </td>
-                <td data-label="Salida maÃ±ana">
-                    <input type="time" data-gps-campo="salidaM" aria-label="Salida maÃ±ana ${fechaFormateada}">
+                <td data-label="Salida mañana">
+                    <input type="time" data-gps-campo="salidaM" aria-label="Salida mañana ${fechaFormateada}">
                     <button class="ahora" type="button">Ahora</button>
                 </td>
                 <td data-label="Entrada tarde">
@@ -551,7 +575,23 @@
 
     function configurarFila(fila) {
         fila.querySelectorAll('input[type="time"]').forEach(input => {
-            input.addEventListener("change", () => {
+            input.addEventListener("change", async () => {
+                marcarCambioLocal(fila);
+
+                if (!input.value) {
+                    borrarGPSCampo(fila, input.dataset.gpsCampo);
+                    marcarCambioLocal(fila);
+                    return;
+                }
+
+                const resultadoGPS = await guardarGPS(fila, input.dataset.gpsCampo);
+                if (!resultadoGPS.ok) {
+                    alert(resultadoGPS.mensaje);
+                } else {
+                    marcarCambioLocal(fila);
+                    actualizarEstadoGuardado("Hora y ubicación actualizadas", "local");
+                    return;
+                }
                 marcarCambioLocal(fila);
             });
             input.addEventListener("input", () => {
@@ -581,8 +621,6 @@
                 const horaFichaje = `${h}:${m}`;
 
                 input.value = horaFichaje;
-                input.dispatchEvent(new Event("input", { bubbles: true }));
-                input.dispatchEvent(new Event("change", { bubbles: true }));
                 marcarCambioLocal(fila);
 
                 btn.disabled = true;
@@ -595,6 +633,10 @@
 
                 if (!resultadoGPS.ok) {
                     alert(resultadoGPS.mensaje);
+                } else {
+                    marcarCambioLocal(fila);
+                    actualizarEstadoGuardado("Hora y ubicación guardadas", "local");
+                    return;
                 }
 
                 marcarCambioLocal(fila);
@@ -739,6 +781,19 @@
             return gps && typeof gps === "object" ? gps : {};
         } catch {
             return {};
+        }
+    }
+
+    function borrarGPSCampo(fila, campo) {
+        if (!campo) return;
+
+        const gps = leerGPSFila(fila);
+        delete gps[campo];
+
+        if (Object.keys(gps).length) {
+            fila.dataset.gps = JSON.stringify(gps);
+        } else {
+            delete fila.dataset.gps;
         }
     }
 
@@ -937,6 +992,11 @@
             doc.text(linea, 36, yFinal + (index * 12));
         });
 
+        doc.setDrawColor(120);
+        doc.setLineWidth(0.5);
+        doc.rect(420, yFinal, 120, 48);
+        doc.text("Firma", 480, yFinal + 42, { align: "center" });
+
         doc.text("Observaciones Finales", 36, yFinal + 68);
         doc.setFont("helvetica", "normal");
         doc.setFontSize(6);
@@ -958,8 +1018,8 @@
             [
                 "Fecha",
                 "Dia",
-                "Entrada maÃ±ana",
-                "Salida maÃ±ana",
+                "Entrada mañana",
+                "Salida mañana",
                 "Entrada tarde",
                 "Salida tarde",
                 "Total horas",
@@ -987,7 +1047,7 @@
         });
 
         filas.push([]);
-        filas.push(["Total dÃ­as trabajados", document.getElementById("totalDias").textContent]);
+        filas.push(["Total días trabajados", document.getElementById("totalDias").textContent]);
         filas.push(["Total horas trabajadas", document.getElementById("totalHoras").textContent]);
         filas.push(["Total horas extras", document.getElementById("totalExtras").textContent]);
         filas.push(["Total dietas EUR", document.getElementById("totalDietas").textContent]);

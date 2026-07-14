@@ -16,6 +16,7 @@ App web estatica para control de jornada laboral.
 
 - `index.html`
 - `app.js`
+- `app-version.json`
 - `style.css`
 - `manifest.webmanifest`
 - `favicon-32.png`
