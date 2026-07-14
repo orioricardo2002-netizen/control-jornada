@@ -28,19 +28,25 @@
     const periodoActual = document.getElementById("periodoActual");
     const estadoGuardado = document.getElementById("estadoGuardado");
     const observacionesFinales = document.getElementById("observacionesFinales");
+    const firmaCanvas = document.getElementById("firmaCanvas");
+    const firmaImagenInput = document.getElementById("firmaImagenInput");
+    const btnLimpiarFirma = document.getElementById("btnLimpiarFirma");
     const tbody = document.getElementById("tablaBody");
 
     const STORAGE_JORNADAS = "jornadasPorPeriodo";
     const STORAGE_PERIODO_ACTIVO = "periodoActivo";
-    const APP_VERSION = "20260714-2";
+    const APP_VERSION = "20260714-3";
     const RETRASO_SINCRONIZACION_MS = 1500;
     let periodoEnPantalla = "";
     let temporizadorSincronizacion = null;
     let hayCambiosLocalesPendientes = false;
     let cargaAutomaticaEnCurso = false;
+    let firmaDibujando = false;
+    let firmaTieneContenido = false;
 
     // Inicializar desplegable de años dinámicamente
     inicializarSelectorAnios();
+    inicializarFirma();
     comprobarActualizacionApp();
 
     btnAccionesMenu.addEventListener("click", () => {
@@ -108,6 +114,173 @@
     function actualizarEstadoGuardado(mensaje, tipo = "neutro") {
         estadoGuardado.textContent = mensaje;
         estadoGuardado.dataset.tipo = tipo;
+    }
+
+    function inicializarFirma() {
+        ajustarTamanoFirma();
+
+        window.addEventListener("resize", () => {
+            const firmaActual = obtenerFirmaDataUrl();
+            ajustarTamanoFirma();
+            if (firmaActual) {
+                pintarFirmaDesdeImagen(firmaActual);
+            }
+        });
+
+        firmaCanvas.addEventListener("pointerdown", iniciarTrazoFirma);
+        firmaCanvas.addEventListener("pointermove", moverTrazoFirma);
+        firmaCanvas.addEventListener("pointerup", finalizarTrazoFirma);
+        firmaCanvas.addEventListener("pointercancel", finalizarTrazoFirma);
+        firmaCanvas.addEventListener("pointerleave", finalizarTrazoFirma);
+
+        firmaImagenInput.addEventListener("change", cargarImagenFirma);
+        btnLimpiarFirma.addEventListener("click", () => {
+            limpiarFirma();
+            marcarCambioLocal();
+        });
+    }
+
+    function ajustarTamanoFirma() {
+        const rect = firmaCanvas.getBoundingClientRect();
+        const escala = window.devicePixelRatio || 1;
+        firmaCanvas.width = Math.max(1, Math.round(rect.width * escala));
+        firmaCanvas.height = Math.max(1, Math.round(rect.height * escala));
+
+        const ctx = firmaCanvas.getContext("2d");
+        ctx.setTransform(escala, 0, 0, escala, 0, 0);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#111";
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, rect.width, rect.height);
+        firmaTieneContenido = false;
+    }
+
+    function posicionFirma(evento) {
+        const rect = firmaCanvas.getBoundingClientRect();
+        return {
+            x: evento.clientX - rect.left,
+            y: evento.clientY - rect.top
+        };
+    }
+
+    function iniciarTrazoFirma(evento) {
+        evento.preventDefault();
+        firmaDibujando = true;
+        firmaCanvas.setPointerCapture(evento.pointerId);
+        const punto = posicionFirma(evento);
+        const ctx = firmaCanvas.getContext("2d");
+        ctx.beginPath();
+        ctx.moveTo(punto.x, punto.y);
+    }
+
+    function moverTrazoFirma(evento) {
+        if (!firmaDibujando) return;
+
+        evento.preventDefault();
+        const punto = posicionFirma(evento);
+        const ctx = firmaCanvas.getContext("2d");
+        ctx.lineTo(punto.x, punto.y);
+        ctx.stroke();
+        firmaTieneContenido = true;
+    }
+
+    function finalizarTrazoFirma(evento) {
+        if (!firmaDibujando) return;
+
+        firmaDibujando = false;
+        try {
+            firmaCanvas.releasePointerCapture(evento.pointerId);
+        } catch {
+            // El navegador puede liberar el puntero automáticamente.
+        }
+        marcarCambioLocal();
+    }
+
+    function limpiarFirma() {
+        const rect = firmaCanvas.getBoundingClientRect();
+        const ctx = firmaCanvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, rect.width, rect.height);
+        firmaTieneContenido = false;
+        firmaImagenInput.value = "";
+    }
+
+    function obtenerFirmaDataUrl() {
+        return firmaTieneContenido ? firmaCanvas.toDataURL("image/png") : "";
+    }
+
+    function pintarFirmaDesdeImagen(dataUrl, alCargar = null) {
+        if (!dataUrl) {
+            limpiarFirma();
+            if (alCargar) alCargar();
+            return;
+        }
+
+        const imagen = new Image();
+        imagen.onload = () => {
+            limpiarFirma();
+            const rect = firmaCanvas.getBoundingClientRect();
+            const ctx = firmaCanvas.getContext("2d");
+            const escala = Math.min(rect.width / imagen.width, rect.height / imagen.height);
+            const ancho = imagen.width * escala;
+            const alto = imagen.height * escala;
+            const x = (rect.width - ancho) / 2;
+            const y = (rect.height - alto) / 2;
+            ctx.drawImage(imagen, x, y, ancho, alto);
+            firmaTieneContenido = true;
+            if (alCargar) alCargar();
+        };
+        imagen.src = dataUrl;
+    }
+
+    function cargarImagenFirma() {
+        const archivo = firmaImagenInput.files?.[0];
+        if (!archivo) return;
+
+        const lector = new FileReader();
+        lector.onload = () => {
+            pintarFirmaDesdeImagen(String(lector.result || ""), () => {
+                marcarCambioLocal();
+            });
+        };
+        lector.readAsDataURL(archivo);
+    }
+
+    function empaquetarObservacionesFirma() {
+        const texto = observacionesFinales.value;
+        const firma = obtenerFirmaDataUrl();
+
+        if (!firma) {
+            return texto;
+        }
+
+        return JSON.stringify({
+            version: 1,
+            texto,
+            firma
+        });
+    }
+
+    function desempaquetarObservacionesFirma(valor) {
+        if (!valor) {
+            return { texto: "", firma: "" };
+        }
+
+        try {
+            const parsed = JSON.parse(valor);
+            if (parsed && typeof parsed === "object" && "firma" in parsed) {
+                return {
+                    texto: parsed.texto || "",
+                    firma: parsed.firma || ""
+                };
+            }
+        } catch {
+            // Valor antiguo: texto plano.
+        }
+
+        return { texto: valor, firma: "" };
     }
 
     async function comprobarActualizacionApp() {
@@ -358,6 +531,7 @@
         delete mapa[periodo];
         localStorage.setItem(STORAGE_JORNADAS, JSON.stringify(mapa));
         observacionesFinales.value = "";
+        limpiarFirma();
         generarPeriodo();
         guardarDatosLocales(periodo, recogerDatos(), "");
 
@@ -429,7 +603,7 @@
             guardarDatosLocales(
                 periodoActualGuardar,
                 recogerDatos(),
-                observacionesFinales.value
+                empaquetarObservacionesFirma()
             );
         }
 
@@ -997,6 +1171,11 @@
         doc.rect(420, yFinal, 120, 48);
         doc.text("Firma", 480, yFinal + 42, { align: "center" });
 
+        const firma = obtenerFirmaDataUrl();
+        if (firma) {
+            doc.addImage(firma, "PNG", 426, yFinal + 4, 108, 32);
+        }
+
         doc.text("Observaciones Finales", 36, yFinal + 68);
         doc.setFont("helvetica", "normal");
         doc.setFontSize(6);
@@ -1089,7 +1268,7 @@
         const datos = recogerDatos();
         const periodo = obtenerPeriodo();
 
-        guardarDatosLocales(periodo, datos, observacionesFinales.value);
+        guardarDatosLocales(periodo, datos, empaquetarObservacionesFirma());
 
         if (!sincronizarNube) return;
 
@@ -1128,7 +1307,7 @@
                 user_id: user.id,
                 periodo,
                 datos,
-                observaciones_finales: observacionesFinales.value,
+                observaciones_finales: empaquetarObservacionesFirma(),
                 updated_at: new Date().toISOString()
             }, {
                 onConflict: "user_id,periodo"
@@ -1161,6 +1340,7 @@
         localStorage.removeItem(STORAGE_PERIODO_ACTIVO);
         authPassword.value = "";
         observacionesFinales.value = "";
+        limpiarFirma();
 
         const hoy = new Date();
         periodoMes.value = String(hoy.getMonth() + 1).padStart(2, "0");
@@ -1197,8 +1377,10 @@
     function cargarDatos() {
         const periodo = obtenerPeriodo();
         const entrada = obtenerDatosPeriodo(periodo);
+        const observacionesFirma = desempaquetarObservacionesFirma(entrada?.observaciones || "");
 
-        observacionesFinales.value = entrada?.observaciones || "";
+        observacionesFinales.value = observacionesFirma.texto;
+        pintarFirmaDesdeImagen(observacionesFirma.firma);
 
         if (!entrada?.datos?.length) {
             actualizarTotales();

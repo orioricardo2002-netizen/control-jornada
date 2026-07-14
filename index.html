@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#1f4e79">
-    <link rel="stylesheet" href="style.css?v=20260714-1">
+    <link rel="stylesheet" href="style.css?v=20260714-3">
 </head>
 <body>
 
@@ -98,7 +98,12 @@
         </label>
         <textarea id="observacionesFinales" class="observacionesFinales" aria-label="Observaciones finales del periodo"></textarea>
         <div class="firmaResumen" aria-label="Firma del trabajador">
-            <span>Firma</span>
+            <canvas id="firmaCanvas" class="firmaCanvas" aria-label="Dibujar firma"></canvas>
+            <div class="firmaAcciones">
+                <label class="firmaImagenLabel" for="firmaImagenInput">Agregar imagen</label>
+                <input id="firmaImagenInput" class="firmaImagenInput" type="file" accept="image/*">
+                <button id="btnLimpiarFirma" type="button" class="btnFirmaLimpiar">Limpiar firma</button>
+            </div>
         </div>
     </div>
 </div>
@@ -106,6 +111,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="app.js?v=20260714-2"></script>
+<script src="app.js?v=20260714-3"></script>
 </body>
 </html>
