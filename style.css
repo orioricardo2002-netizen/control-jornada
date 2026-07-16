@@ -284,10 +284,31 @@ tr.fila-hoy{
 }
 
 input[type="time"]{
-    width:4.75rem;
+    width:4.25rem;
     min-height:1.75rem;
     padding:0.125rem;
     font-size:0.75rem;
+}
+
+.gpsEstado{
+    display:inline-flex;
+    min-width:1.25rem;
+    min-height:1.25rem;
+    margin-left:0.125rem;
+    align-items:center;
+    justify-content:center;
+    vertical-align:middle;
+    font-size:0.75rem;
+    line-height:1;
+}
+
+.gpsOk{
+    color:#16803c;
+}
+
+.gpsError{
+    color:#cc0000;
+    font-weight:700;
 }
 
 input[type="number"]{
@@ -572,7 +593,8 @@ textarea{
     .authPanel,
     .accionesPanel,
     .controlesPeriodo,
-    .ahora{
+    .ahora,
+    .gpsEstado{
         display:none !important;
     }
 

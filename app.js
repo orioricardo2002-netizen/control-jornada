@@ -35,7 +35,7 @@
 
     const STORAGE_JORNADAS = "jornadasPorPeriodo";
     const STORAGE_PERIODO_ACTIVO = "periodoActivo";
-    const APP_VERSION = "20260714-3";
+    const APP_VERSION = "20260716-1";
     const RETRASO_SINCRONIZACION_MS = 1500;
     let periodoEnPantalla = "";
     let temporizadorSincronizacion = null;
@@ -695,18 +695,22 @@
                 </td>
                 <td data-label="Entrada mañana">
                     <input type="time" data-gps-campo="entradaM" aria-label="Entrada mañana ${fechaFormateada}">
+                    <span class="gpsEstado" data-gps-campo="entradaM" aria-label="GPS no comprobado"></span>
                     <button class="ahora" type="button">Ahora</button>
                 </td>
                 <td data-label="Salida mañana">
                     <input type="time" data-gps-campo="salidaM" aria-label="Salida mañana ${fechaFormateada}">
+                    <span class="gpsEstado" data-gps-campo="salidaM" aria-label="GPS no comprobado"></span>
                     <button class="ahora" type="button">Ahora</button>
                 </td>
                 <td data-label="Entrada tarde">
                     <input type="time" data-gps-campo="entradaT" aria-label="Entrada tarde ${fechaFormateada}">
+                    <span class="gpsEstado" data-gps-campo="entradaT" aria-label="GPS no comprobado"></span>
                     <button class="ahora" type="button">Ahora</button>
                 </td>
                 <td data-label="Salida tarde">
                     <input type="time" data-gps-campo="salidaT" aria-label="Salida tarde ${fechaFormateada}">
+                    <span class="gpsEstado" data-gps-campo="salidaT" aria-label="GPS no comprobado"></span>
                     <button class="ahora" type="button">Ahora</button>
                 </td>
                 <td class="totalHoras" data-label="Total horas">0:00</td>
@@ -754,6 +758,7 @@
 
                 if (!input.value) {
                     borrarGPSCampo(fila, input.dataset.gpsCampo);
+                    actualizarIconoGPS(fila, input.dataset.gpsCampo);
                     marcarCambioLocal(fila);
                     return;
                 }
@@ -816,6 +821,8 @@
                 marcarCambioLocal(fila);
             });
         });
+
+        actualizarIconosGPSFila(fila);
     }
 
     function calcularHorasFila(fila) {
@@ -913,6 +920,7 @@
 
     function guardarGPS(fila, campo) {
         if (!navigator.geolocation) {
+            guardarErrorGPS(fila, campo, "Geolocalización no disponible");
             return Promise.resolve({
                 ok: false,
                 mensaje: "No se pudo obtener la ubicación: este dispositivo o navegador no permite geolocalización."
@@ -924,18 +932,22 @@
                 pos => {
                     const gps = leerGPSFila(fila);
                     gps[campo || "general"] = {
+                        estado: "ok",
                         lat: pos.coords.latitude,
                         lon: pos.coords.longitude,
                         precision: pos.coords.accuracy,
                         fecha: new Date().toISOString()
                     };
                     fila.dataset.gps = JSON.stringify(gps);
+                    actualizarIconoGPS(fila, campo);
                     resolve({ ok: true });
                 },
                 error => {
+                    const mensaje = mensajeErrorGPS(error);
+                    guardarErrorGPS(fila, campo, mensaje);
                     resolve({
                         ok: false,
-                        mensaje: mensajeErrorGPS(error)
+                        mensaje
                     });
                 },
                 {
@@ -945,6 +957,17 @@
                 }
             );
         });
+    }
+
+    function guardarErrorGPS(fila, campo, motivo) {
+        const gps = leerGPSFila(fila);
+        gps[campo || "general"] = {
+            estado: "error",
+            motivo,
+            fecha: new Date().toISOString()
+        };
+        fila.dataset.gps = JSON.stringify(gps);
+        actualizarIconoGPS(fila, campo);
     }
 
     function leerGPSFila(fila) {
@@ -969,6 +992,46 @@
         } else {
             delete fila.dataset.gps;
         }
+    }
+
+    function actualizarIconoGPS(fila, campo) {
+        if (!campo) return;
+
+        const icono = fila.querySelector(`.gpsEstado[data-gps-campo="${campo}"]`);
+        if (!icono) return;
+
+        const gps = leerGPSFila(fila);
+        const estado = gps[campo];
+
+        icono.classList.remove("gpsOk", "gpsError");
+        icono.textContent = "";
+        icono.title = "";
+        icono.setAttribute("aria-label", "GPS no comprobado");
+
+        if (!estado) return;
+
+        const esOk = estado.estado === "ok" || (estado.lat && estado.lon);
+
+        if (esOk) {
+            icono.textContent = "📍";
+            icono.classList.add("gpsOk");
+            icono.title = estado.precision
+                ? `Ubicación guardada. Precisión aproximada: ${Math.round(estado.precision)} m`
+                : "Ubicación guardada";
+            icono.setAttribute("aria-label", "GPS guardado");
+            return;
+        }
+
+        icono.textContent = "📍✕";
+        icono.classList.add("gpsError");
+        icono.title = estado.motivo || "No se pudo guardar la ubicación";
+        icono.setAttribute("aria-label", "GPS no guardado");
+    }
+
+    function actualizarIconosGPSFila(fila) {
+        fila.querySelectorAll('input[type="time"][data-gps-campo]').forEach(input => {
+            actualizarIconoGPS(fila, input.dataset.gpsCampo);
+        });
     }
 
     function mensajeErrorGPS(error) {
@@ -1371,6 +1434,7 @@
             delete fila.dataset.gps;
         }
 
+        actualizarIconosGPSFila(fila);
         calcularHorasFila(fila);
     }
 
