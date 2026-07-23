@@ -9,6 +9,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#1f4e79">
     <link rel="stylesheet" href="style.css?v=20260716-1">
+    <link rel="stylesheet" href="nomina.css?v=20260723-2">
 </head>
 <body>
 
@@ -44,6 +45,7 @@
             <button id="btnCargar" type="button">Cargar datos guardados</button>
             <button id="btnPdf" type="button">Exportar a PDF</button>
             <button id="btnCsv" type="button">Exportar a CSV</button>
+            <button id="btnNomina" type="button">NÓMINA</button>
             <button id="btnLimpiarPeriodo" type="button" class="btnPeligro">Limpiar periodo</button>
         </div>
     </div>
@@ -106,11 +108,46 @@
             </div>
         </div>
     </div>
+
+    <section id="nominaModulo" class="nominaModulo" hidden>
+        <div class="nominaCabeceraModulo">
+            <div>
+                <h2>NÓMINA</h2>
+                <p>Módulo de cálculo mensual vinculado al periodo seleccionado.</p>
+            </div>
+            <button id="btnCerrarNomina" type="button">Cerrar nómina</button>
+        </div>
+
+        <div class="nominaAcciones">
+            <button id="btnNominaCargarJornada" type="button">Cargar datos de jornada</button>
+            <button id="btnNominaCalcular" type="button">Calcular nómina</button>
+            <button id="btnNominaGuardar" type="button">Guardar nómina</button>
+            <button id="btnNominaPrevisualizar" type="button">Previsualizar nómina</button>
+            <button id="btnNominaPdf" type="button">Generar PDF</button>
+            <button id="btnNominaImprimir" type="button">Imprimir nómina</button>
+            <button id="btnNominaEjemploJunio" type="button">Modo ejemplo junio 2026</button>
+        </div>
+
+        <div id="nominaAvisos" class="nominaAvisos" aria-live="polite"></div>
+
+        <div class="nominaGrid">
+            <form id="nominaFormulario" class="nominaFormulario"></form>
+            <aside class="nominaResumen">
+                <h3>Resultado del cálculo</h3>
+                <div id="nominaResumenCalculo">Carga los datos de jornada y pulsa “Calcular nómina”.</div>
+            </aside>
+        </div>
+
+        <div id="nominaPreviewWrap" class="nominaPreviewWrap" hidden>
+            <div id="nominaPreview" class="nominaPreview"></div>
+        </div>
+    </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="app.js?v=20260716-1"></script>
+<script src="app.js?v=20260723-2"></script>
+<script src="nomina.js?v=20260723-2"></script>
 </body>
 </html>

@@ -1,0 +1,511 @@
+.nominaModulo{
+    margin-top:var(--space-xl);
+    padding:var(--space-lg);
+    border:0.125rem solid #1f4e79;
+    border-radius:var(--radius-md);
+    background:#f8fbff;
+}
+
+.nominaCabeceraModulo{
+    display:flex;
+    gap:var(--space-md);
+    align-items:flex-start;
+    justify-content:space-between;
+    margin-bottom:var(--space-md);
+}
+
+.nominaCabeceraModulo h2{
+    margin:0 0 0.25rem;
+    color:#1f4e79;
+}
+
+.nominaCabeceraModulo p{
+    margin:0;
+    color:#445;
+}
+
+.nominaAcciones{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.5rem;
+    margin-bottom:var(--space-md);
+}
+
+.nominaAvisos{
+    margin-bottom:var(--space-md);
+    color:#8a5a00;
+    font-weight:600;
+    white-space:pre-wrap;
+}
+
+.nominaGrid{
+    display:grid;
+    grid-template-columns:minmax(0, 1.35fr) minmax(18rem, 0.65fr);
+    gap:var(--space-lg);
+    align-items:start;
+}
+
+.nominaFormulario{
+    display:grid;
+    gap:var(--space-md);
+}
+
+.nominaBloque{
+    padding:var(--space-md);
+    border:0.0625rem solid #c8d9ec;
+    border-radius:var(--radius-sm);
+    background:white;
+}
+
+.nominaBloque h3{
+    margin:0 0 var(--space-sm);
+    color:#1f4e79;
+    font-size:1rem;
+}
+
+.nominaCampos{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(12rem, 1fr));
+    gap:0.625rem;
+}
+
+.nominaCampo{
+    display:grid;
+    gap:0.25rem;
+    font-size:0.875rem;
+}
+
+.nominaCampo label{
+    font-weight:700;
+}
+
+.nominaCampo input,
+.nominaCampo select,
+.nominaCampo textarea{
+    width:100%;
+}
+
+.nominaCampo textarea{
+    min-height:4.5rem;
+}
+
+.nominaResumen{
+    position:sticky;
+    top:1rem;
+    padding:var(--space-md);
+    border:0.0625rem solid #c8d9ec;
+    border-radius:var(--radius-sm);
+    background:white;
+}
+
+.nominaResumen h3{
+    margin-top:0;
+    color:#1f4e79;
+}
+
+.nominaResumenTabla{
+    width:100%;
+    border-collapse:collapse;
+    min-width:0;
+    table-layout:auto;
+    font-size:0.875rem;
+}
+
+.nominaResumenTabla th,
+.nominaResumenTabla td{
+    padding:0.35rem;
+    border-bottom:0.0625rem solid #dde7f2 !important;
+    text-align:left;
+}
+
+.nominaResumenTabla td:last-child{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+}
+
+.nominaTotalLinea{
+    font-weight:800;
+    color:#1f4e79;
+}
+
+.nominaPreviewWrap{
+    margin-top:var(--space-xl);
+    overflow:auto;
+    padding:var(--space-md);
+    border:0.0625rem solid #c8d9ec;
+    border-radius:var(--radius-sm);
+    background:#e9eef5;
+}
+
+.nominaOficial{
+    --nomina-azul:#3436b3;
+    --nomina-celeste:#b8dcf4;
+    --nomina-borde:#111;
+    width:210mm;
+    min-height:297mm;
+    margin:0 auto;
+    padding:10mm 13mm;
+    background:white;
+    color:#111;
+    font-family:Arial, Helvetica, sans-serif;
+    font-size:9.2pt;
+    line-height:1.1;
+    box-shadow:0 0.25rem 1.25rem rgba(0,0,0,0.18);
+}
+
+.nominaLogo{
+    height:21mm;
+    display:flex;
+    align-items:flex-start;
+    margin-bottom:4mm;
+}
+
+.nominaLogoMarca{
+    font-size:30pt;
+    font-weight:800;
+    letter-spacing:0.02em;
+}
+
+.nominaLogoMarca small{
+    display:block;
+    margin-left:1.8rem;
+    font-size:11pt;
+    line-height:0.8;
+}
+
+.nominaLogoMarca::first-letter{
+    color:#ef4b2d;
+}
+
+.nominaTopGrid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1.5mm;
+}
+
+.nominaCajaInfo{
+    border:1.2pt solid var(--nomina-borde);
+}
+
+.nominaTituloCaja{
+    display:grid;
+    grid-template-columns:42% 1fr auto;
+    align-items:center;
+    background:var(--nomina-celeste);
+    font-weight:800;
+}
+
+.nominaTituloCaja span:first-child{
+    padding:1.2mm 2mm;
+    background:var(--nomina-azul);
+    color:white;
+    font-size:10pt;
+}
+
+.nominaTituloCaja span:last-child{
+    padding-right:1.5mm;
+    font-size:7pt;
+}
+
+.nominaInfoLinea{
+    display:grid;
+    grid-template-columns:28mm 1fr;
+    min-height:4.5mm;
+    align-items:center;
+    border-top:0.5pt solid #b4d7ef;
+}
+
+.nominaInfoLinea span{
+    padding:0.5mm 1.5mm;
+}
+
+.nominaInfoLinea span:last-child{
+    background:#f7fbff;
+}
+
+.nominaPeriodo{
+    display:grid;
+    grid-template-columns:35mm 15mm 1fr 15mm 1fr 20mm 20mm;
+    align-items:center;
+    gap:1mm;
+    margin:1mm 0;
+    font-size:9pt;
+}
+
+.nominaPeriodo strong{
+    font-weight:400;
+}
+
+.nominaSeccionTitulo{
+    display:grid;
+    grid-template-columns:42mm 1fr 32mm;
+    align-items:center;
+    border:1.2pt solid var(--nomina-borde);
+    border-bottom:0;
+}
+
+.nominaSeccionTitulo .azul{
+    padding:1.4mm 2mm;
+    background:var(--nomina-azul);
+    color:white;
+    font-weight:800;
+}
+
+.nominaSeccionTitulo .totales{
+    padding:1.4mm 2mm;
+    background:var(--nomina-azul);
+    color:white;
+    font-weight:800;
+    text-align:center;
+    border-top:0;
+}
+
+.nominaDevengos{
+    display:grid;
+    grid-template-columns:42% 46% 12%;
+    min-height:82mm;
+    border:1.2pt solid var(--nomina-borde);
+    border-top:0;
+}
+
+.nominaCol{
+    padding:1.5mm 2mm;
+}
+
+.nominaCol h4{
+    margin:0 0 1.5mm;
+    font-size:9.5pt;
+}
+
+.conceptoLinea{
+    display:grid;
+    grid-template-columns:auto 1fr 24mm;
+    gap:1mm;
+    align-items:end;
+    min-height:4.1mm;
+}
+
+.conceptoLinea .puntos{
+    border-bottom:1pt dotted #333;
+    transform:translateY(-0.8mm);
+}
+
+.conceptoLinea .importe{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+}
+
+.nominaNoSalarial .conceptoLinea{
+    grid-template-columns:1fr 20mm 24mm;
+}
+
+.nominaTotalDevengado{
+    grid-column:1 / 4;
+    display:grid;
+    grid-template-columns:1fr 34mm;
+    align-self:end;
+    gap:2mm;
+    padding:1mm 2.5mm 1.5mm;
+    font-weight:800;
+}
+
+.nominaTotalDevengado .cajaImporte{
+    border:1.2pt solid var(--nomina-borde);
+    padding:1.5mm;
+    text-align:right;
+    font-weight:400;
+}
+
+.nominaDeducciones{
+    border-left:1.2pt solid var(--nomina-borde);
+    border-right:1.2pt solid var(--nomina-borde);
+    border-bottom:1.2pt solid var(--nomina-borde);
+    min-height:66mm;
+    padding:1.5mm 2mm;
+}
+
+.nominaDeduccionesGrid{
+    display:grid;
+    grid-template-columns:42% 46% 12%;
+    gap:2mm;
+}
+
+.deduccionLinea{
+    display:grid;
+    grid-template-columns:1fr 18mm 6mm 20mm;
+    gap:0.8mm;
+    min-height:4.1mm;
+    align-items:end;
+}
+
+.deduccionLinea span:first-child,
+.deduccionDerecha .conceptoLinea span:first-child{
+    border-bottom:1pt dotted #333;
+}
+
+.deduccionLinea .num,
+.deduccionDerecha .importe{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+}
+
+.deduccionDerecha{
+    padding-top:10mm;
+}
+
+.deduccionDerecha .conceptoLinea{
+    grid-template-columns:auto 1fr 25mm;
+}
+
+.nominaCajaDerecha{
+    border:1.2pt solid var(--nomina-borde);
+    padding:1.5mm;
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+}
+
+.nominaTotalesDeduccion{
+    display:grid;
+    grid-template-columns:1fr 34mm;
+    gap:2mm;
+    margin-top:3mm;
+    font-weight:800;
+}
+
+.nominaFirmaRecibi{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    margin-top:6mm;
+    min-height:22mm;
+}
+
+.nominaFirmaRecibi .derecha{
+    text-align:right;
+}
+
+.nominaBanco{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    margin-top:2mm;
+}
+
+.nominaBases{
+    margin-top:0.5mm;
+    border:1.2pt solid var(--nomina-borde);
+}
+
+.nominaBasesTitulo{
+    padding:1.3mm 2mm;
+    background:var(--nomina-celeste);
+    font-weight:800;
+    font-size:8.2pt;
+}
+
+.nominaBasesGrid{
+    display:grid;
+    grid-template-columns:36% 64%;
+    gap:2mm;
+    padding:2mm;
+}
+
+.baseLinea{
+    display:grid;
+    grid-template-columns:1fr 24mm;
+    gap:1mm;
+    min-height:4.3mm;
+}
+
+.baseLinea span:first-child{
+    border-bottom:1pt dotted #333;
+}
+
+.baseLinea span:last-child{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+}
+
+.tablaEmpresa{
+    width:100%;
+    min-width:0;
+    border-collapse:collapse;
+    table-layout:fixed;
+    font-size:8.4pt;
+}
+
+.tablaEmpresa th,
+.tablaEmpresa td{
+    padding:0.4mm 0.8mm;
+    border:0 !important;
+    text-align:right;
+    vertical-align:top;
+}
+
+.tablaEmpresa th:first-child,
+.tablaEmpresa td:first-child{
+    text-align:left;
+}
+
+.tablaEmpresa td{
+    border-bottom:1pt dotted #333 !important;
+}
+
+@media(max-width:48rem){
+    .nominaModulo{
+        margin-left:-0.25rem;
+        margin-right:-0.25rem;
+        padding:var(--space-md);
+    }
+
+    .nominaCabeceraModulo{
+        display:grid;
+    }
+
+    .nominaGrid{
+        grid-template-columns:1fr;
+    }
+
+    .nominaResumen{
+        position:static;
+    }
+}
+
+@media print{
+    body.imprimiendoNomina .container > :not(#nominaModulo),
+    body.imprimiendoNomina .nominaCabeceraModulo,
+    body.imprimiendoNomina .nominaAcciones,
+    body.imprimiendoNomina .nominaAvisos,
+    body.imprimiendoNomina .nominaGrid{
+        display:none !important;
+    }
+
+    body.imprimiendoNomina,
+    body.imprimiendoNomina .container,
+    body.imprimiendoNomina #nominaModulo,
+    body.imprimiendoNomina .nominaPreviewWrap{
+        margin:0 !important;
+        padding:0 !important;
+        width:auto !important;
+        min-height:0 !important;
+        border:0 !important;
+        box-shadow:none !important;
+        background:white !important;
+    }
+
+    body.imprimiendoNomina #nominaModulo,
+    body.imprimiendoNomina .nominaPreviewWrap{
+        display:block !important;
+    }
+
+    body.imprimiendoNomina .nominaOficial{
+        width:210mm;
+        min-height:297mm;
+        padding:8mm 10mm;
+        box-shadow:none;
+        page-break-inside:avoid;
+    }
+
+    @page{
+        size:A4 portrait;
+        margin:0;
+    }
+}
