@@ -384,15 +384,21 @@ document.addEventListener("DOMContentLoaded", () => {
         let totalMinutosExtras = 0;
         let totalDietas = 0;
         let totalPernoctas = 0;
+        let totalPernoctasImporte = 0;
         let diasTrabajados = 0;
         const incompletos = [];
 
         datos.forEach(dia => {
             const totalMinutos = minutosDia(dia);
+            const pernocta = numero(dia.pernocta);
             if (totalMinutos > 0) diasTrabajados++;
             totalMinutosExtras += minutosExtraNomina(totalMinutos);
             totalDietas += numero(dia.dieta);
-            totalPernoctas += numero(dia.pernocta);
+            if (pernocta > 1) {
+                totalPernoctasImporte += pernocta;
+            } else {
+                totalPernoctas += pernocta;
+            }
 
             const tieneAlgunaHora = ["entradaM", "salidaM", "entradaT", "salidaT"].some(campo => dia[campo]);
             const tieneTramoCompleto = (dia.entradaM && dia.salidaM) || (dia.entradaT && dia.salidaT) || (dia.entradaM && dia.salidaT);
@@ -408,6 +414,7 @@ document.addEventListener("DOMContentLoaded", () => {
             totalHorasExtras: redondear(totalMinutosExtras / 60),
             totalDietas: redondear(totalDietas),
             totalPernoctas: redondear(totalPernoctas),
+            totalPernoctasImporte: redondear(totalPernoctasImporte),
             incompletos
         };
     }
@@ -450,7 +457,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const horasExtraImporte = valorManual(config.horasExtraNominaImporteManual, horasExtraImporteAuto);
         const articulo11 = valorManual(config.articulo11ImporteManual, articulo11Auto);
         const diasTrabajados = valorManual(config.incidencias.diasTrabajadosManual, jornada.diasTrabajados);
-        const dietasAuto = redondear(jornada.totalDietas + (jornada.totalPernoctas * numero(config.valorPernocta)));
+        const dietasAuto = redondear(jornada.totalDietas + jornada.totalPernoctasImporte + (jornada.totalPernoctas * numero(config.valorPernocta)));
         const dietas = valorManual(config.dietasImporteManual, dietasAuto);
         const plusAsistencia = redondear(diasTrabajados * numero(config.plusAsistenciaDia));
         const complementoPersonal = config.complementoPersonalActivo ? numero(config.complementoPersonal) : 0;
