@@ -163,10 +163,47 @@ document.addEventListener("DOMContentLoaded", () => {
     function cargarConfig() {
         const base = configInicial();
         try {
-            return combinarProfundo(base, JSON.parse(localStorage.getItem(STORAGE_NOMINA_CONFIG) || "{}"));
+            return normalizarConfigNomina(combinarProfundo(base, JSON.parse(localStorage.getItem(STORAGE_NOMINA_CONFIG) || "{}")));
         } catch {
             return base;
         }
+    }
+
+    function normalizarConfigNomina(valor) {
+        [
+            ["salarioDiario", 500],
+            ["valorHoraExtra", 200],
+            ["valorPernocta", 500],
+            ["complementoPersonal", 5000],
+            ["plusConvenio", 500],
+            ["aCuentaConvenio", 500],
+            ["plusAsistenciaDia", 100],
+            ["seguroConvenio", 100],
+            ["salariosEspecie", 100],
+            ["pagasExtrasMensual", 5000],
+            ["anticipos", 50000],
+            ["otrasDeducciones", 50000],
+            ["remuneracionMensualManual", 100000],
+            ["prorrataBasesManual", 50000],
+            ["baseContingenciasComunesManual", 100000],
+            ["baseContingenciasProfesionalesManual", 100000],
+            ["baseIrpfManual", 100000],
+            ["baseIncapacidadTemporalManual", 100000],
+            ["horasExtraNominaImporteManual", 50000],
+            ["articulo11ImporteManual", 50000],
+            ["dietasImporteManual", 50000],
+            ["incidencias.prestacionEnfermedad", 50000],
+            ["incidencias.complementoIt", 50000],
+            ["incidencias.baseIt", 100000],
+            ["incidencias.ajusteSalarioBase", 50000],
+            ["incidencias.ajustePagasExtras", 50000]
+        ].forEach(([ruta, limite]) => {
+            const actual = leerRuta(valor, ruta);
+            if (typeof actual === "number" && Math.abs(actual) >= limite) {
+                escribirRuta(valor, ruta, redondear(actual / 100));
+            }
+        });
+        return valor;
     }
 
     function guardarConfig(valor) {
@@ -827,7 +864,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function numero(valor) {
         if (typeof valor === "number") return Number.isFinite(valor) ? valor : 0;
-        const limpio = String(valor ?? "").replace(/\./g, "").replace(",", ".");
+        let limpio = String(valor ?? "").trim().replace(/\s/g, "");
+        const tieneComa = limpio.includes(",");
+        const tienePunto = limpio.includes(".");
+
+        if (tieneComa && tienePunto) {
+            limpio = limpio.replace(/\./g, "").replace(",", ".");
+        } else if (tieneComa) {
+            limpio = limpio.replace(",", ".");
+        }
+
         const n = Number(limpio);
         return Number.isFinite(n) ? n : 0;
     }
