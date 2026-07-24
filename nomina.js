@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+﻿document.addEventListener("DOMContentLoaded", () => {
     const STORAGE_JORNADAS = "jornadasPorPeriodo";
     const STORAGE_NOMINA_CONFIG = "nominaConfigLaboral";
     const STORAGE_NOMINAS = "nominasPorPeriodo";
@@ -9,7 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCargarJornada = document.getElementById("btnNominaCargarJornada");
     const btnCalcular = document.getElementById("btnNominaCalcular");
     const btnGuardar = document.getElementById("btnNominaGuardar");
-    const btnEjemploJunio = document.getElementById("btnNominaEjemploJunio");
     const btnPrevisualizar = document.getElementById("btnNominaPrevisualizar");
     const btnPdf = document.getElementById("btnNominaPdf");
     const btnImprimir = document.getElementById("btnNominaImprimir");
@@ -32,9 +31,16 @@ document.addEventListener("DOMContentLoaded", () => {
     btnNomina.addEventListener("click", () => {
         modulo.hidden = !modulo.hidden;
         if (!modulo.hidden) {
-            cargarNominaGuardada();
             cargarDatosJornada();
-            calcularYMostrar();
+            if (!cargarNominaGuardada()) {
+                config = limpiarDatosPeriodo(cargarConfig());
+                renderFormulario();
+                ultimoCalculo = null;
+                resumen.innerHTML = "";
+                preview.innerHTML = "";
+                previewWrap.hidden = true;
+                avisar(`Periodo ${obtenerPeriodoSeleccionado()} sin nómina guardada. Pulsa "Calcular nómina" para crearla.`);
+            }
             modulo.scrollIntoView({ behavior: "smooth", block: "start" });
         }
     });
@@ -53,10 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btnGuardar.addEventListener("click", () => {
         guardarNominaActual();
-    });
-
-    btnEjemploJunio.addEventListener("click", () => {
-        aplicarEjemploJunio2026();
     });
 
     btnPrevisualizar?.addEventListener("click", () => {
@@ -79,6 +81,9 @@ document.addEventListener("DOMContentLoaded", () => {
         guardarConfig(config);
     });
 
+    periodoMes?.addEventListener("change", cambiarPeriodoNomina);
+    periodoAnio?.addEventListener("change", cambiarPeriodoNomina);
+
     function configInicial() {
         return {
             salarioDiario: 46.51,
@@ -90,6 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
             valorPernocta: 30,
             complementoPersonal: 150,
             complementoPersonalActivo: true,
+            plusAsistenciaActivo: true,
             plusConvenio: 35.83,
             aCuentaConvenio: 13,
             plusAsistenciaDia: 5,
@@ -98,16 +104,8 @@ document.addEventListener("DOMContentLoaded", () => {
             pagasExtrasMensual: 134.83,
             anticipos: 0,
             otrasDeducciones: 0,
-            ajusteManualBases: false,
-            remuneracionMensualManual: "",
-            prorrataBasesManual: "",
-            baseContingenciasComunesManual: "",
-            baseContingenciasProfesionalesManual: "",
-            baseIrpfManual: "",
-            baseIncapacidadTemporalManual: "",
-            horasExtraNominaImporteManual: "",
-            articulo11ImporteManual: "",
-            dietasImporteManual: "",
+            ingresosAdicionalesDescripcion: "",
+            ingresosAdicionalesImporte: 0,
             tiposTrabajador: {
                 contingenciasComunes: 4.7,
                 mei: 0.15,
@@ -145,6 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             incidencias: {
                 tipo: "sin",
+                tipoIt: "comun",
                 itInicio: "",
                 itFin: "",
                 diasTrabajadosManual: "",
@@ -153,8 +152,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 prestacionEnfermedad: 0,
                 complementoIt: 0,
                 baseIt: 0,
-                ajusteSalarioBase: 0,
-                ajustePagasExtras: 0,
                 observaciones: ""
             }
         };
@@ -183,20 +180,10 @@ document.addEventListener("DOMContentLoaded", () => {
             ["pagasExtrasMensual", 5000],
             ["anticipos", 50000],
             ["otrasDeducciones", 50000],
-            ["remuneracionMensualManual", 100000],
-            ["prorrataBasesManual", 50000],
-            ["baseContingenciasComunesManual", 100000],
-            ["baseContingenciasProfesionalesManual", 100000],
-            ["baseIrpfManual", 100000],
-            ["baseIncapacidadTemporalManual", 100000],
-            ["horasExtraNominaImporteManual", 50000],
-            ["articulo11ImporteManual", 50000],
-            ["dietasImporteManual", 50000],
+            ["ingresosAdicionalesImporte", 50000],
             ["incidencias.prestacionEnfermedad", 50000],
             ["incidencias.complementoIt", 50000],
-            ["incidencias.baseIt", 100000],
-            ["incidencias.ajusteSalarioBase", 50000],
-            ["incidencias.ajustePagasExtras", 50000]
+            ["incidencias.baseIt", 100000]
         ].forEach(([ruta, limite]) => {
             const actual = leerRuta(valor, ruta);
             if (typeof actual === "number" && Math.abs(actual) >= limite) {
@@ -207,7 +194,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function guardarConfig(valor) {
-        localStorage.setItem(STORAGE_NOMINA_CONFIG, JSON.stringify(valor));
+        localStorage.setItem(STORAGE_NOMINA_CONFIG, JSON.stringify(configuracionGlobalNomina(valor)));
+    }
+
+    function configuracionGlobalNomina(valor) {
+        const salida = combinarProfundo(configInicial(), valor);
+        limpiarDatosPeriodo(salida);
+        return salida;
+    }
+
+    function limpiarDatosPeriodo(valor) {
+        valor.ingresosAdicionalesDescripcion = "";
+        valor.ingresosAdicionalesImporte = 0;
+        valor.anticipos = 0;
+        valor.otrasDeducciones = 0;
+        valor.incidencias = combinarProfundo(configInicial().incidencias, {});
+        return valor;
     }
 
     function combinarProfundo(base, extra) {
@@ -250,6 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 campoNumero("irpfPorcentaje", "IRPF %"),
                 campoNumero("valorPernocta", "Valor pernocta €"),
                 campoNumero("plusAsistenciaDia", "Plus asistencia €/día"),
+                campoCheckbox("plusAsistenciaActivo", "Plus asistencia activo"),
                 campoNumero("complementoPersonal", "Complemento personal €"),
                 campoCheckbox("complementoPersonalActivo", "Complemento personal activo"),
                 campoNumero("plusConvenio", "Plus convenio €"),
@@ -276,37 +279,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 campoNumero("tiposEmpresa.fogasa", "FOGASA %"),
                 campoNumero("tiposEmpresa.restoHorasExtra", "Resto horas extra empresa %")
             ])}
-            ${bloque("Incidencias y ajustes manuales", [
-                campoSelect("incidencias.tipo", "Incidencia", [["sin", "Sin incidencias"], ["it", "Incapacidad temporal"], ["otros", "Otros ajustes manuales"]]),
+            ${bloque("Incidencias", [
+                campoSelect("incidencias.tipo", "Incidencia", [["sin", "Sin incidencias"], ["it", "Incapacidad temporal"]]),
+                campoSelect("incidencias.tipoIt", "Tipo de IT", [["comun", "Enfermedad común"], ["laboral", "IT laboral"]]),
                 campoTexto("incidencias.itInicio", "Fecha inicio IT"),
                 campoTexto("incidencias.itFin", "Fecha fin IT"),
-                campoNumero("incidencias.diasTrabajadosManual", "Días trabajados manual"),
+                campoNumero("incidencias.diasTrabajadosManual", "Días trabajados"),
                 campoNumero("incidencias.diasCobrados", "Días cobrados"),
                 campoNumero("incidencias.diasEnfermedad", "Días enfermedad"),
                 campoNumero("incidencias.prestacionEnfermedad", "Prestación enfermedad €"),
                 campoNumero("incidencias.complementoIt", "Complemento IT €"),
                 campoNumero("incidencias.baseIt", "Base IT €"),
-                campoNumero("incidencias.ajusteSalarioBase", "Ajuste salario base €"),
-                campoNumero("incidencias.ajustePagasExtras", "Ajuste pagas extras €"),
-                campoTexto("incidencias.observaciones", "Observaciones IT/ajustes")
+                campoTexto("incidencias.observaciones", "Observaciones IT")
             ])}
-            ${bloque("Ajuste manual de bases y conceptos", [
-                campoCheckbox("ajusteManualBases", "Activar ajuste manual de bases"),
-                campoNumero("remuneracionMensualManual", "Remuneración mensual manual €"),
-                campoNumero("prorrataBasesManual", "Prorrata bases manual €"),
-                campoNumero("baseContingenciasComunesManual", "Base CC manual €"),
-                campoNumero("baseContingenciasProfesionalesManual", "Base CP manual €"),
-                campoNumero("baseIrpfManual", "Base IRPF manual €"),
-                campoNumero("baseIncapacidadTemporalManual", "Base IT manual €"),
-                campoNumero("horasExtraNominaImporteManual", "Importe horas extraordinarias manual €"),
-                campoNumero("articulo11ImporteManual", "Importe Artículo 11 manual €"),
-                campoNumero("dietasImporteManual", "Importe DIETAS manual €"),
+            ${bloque("Ingresos adicionales", [
+                campoTexto("ingresosAdicionalesDescripcion", "Descripción"),
+                campoNumero("ingresosAdicionalesImporte", "Importe ingresos adicionales €"),
                 campoNumero("anticipos", "Anticipos €"),
                 campoNumero("otrasDeducciones", "Otras deducciones €")
             ])}
         `;
     }
-
     function bloque(titulo, campos) {
         return `<fieldset class="nominaBloque"><h3>${titulo}</h3><div class="nominaCampos">${campos.join("")}</div></fieldset>`;
     }
@@ -450,18 +443,17 @@ document.addEventListener("DOMContentLoaded", () => {
         const horasEnNomina = Math.min(horasRegistradas, horasIniciales);
         const horasArticulo11 = Math.max(0, horasRegistradas - horasIniciales);
 
-        const salarioBase = redondear(diasNaturales * numero(config.salarioDiario) + numero(config.incidencias.ajusteSalarioBase));
+        const salarioBase = redondear(diasNaturales * numero(config.salarioDiario));
         const antiguedad = redondear(salarioBase * numero(config.antiguedadPorcentaje) / 100);
-        const horasExtraImporteAuto = redondear(horasEnNomina * numero(config.valorHoraExtra));
-        const articulo11Auto = redondear(horasArticulo11 * numero(config.valorHoraExtra));
-        const horasExtraImporte = valorManual(config.horasExtraNominaImporteManual, horasExtraImporteAuto);
-        const articulo11 = valorManual(config.articulo11ImporteManual, articulo11Auto);
+        const horasExtraImporte = redondear(horasEnNomina * numero(config.valorHoraExtra));
+        const articulo11 = redondear(horasArticulo11 * numero(config.valorHoraExtra));
         const diasTrabajados = valorManual(config.incidencias.diasTrabajadosManual, jornada.diasTrabajados);
         const dietasAuto = redondear(jornada.totalDietas + jornada.totalPernoctasImporte + (jornada.totalPernoctas * numero(config.valorPernocta)));
-        const dietas = valorManual(config.dietasImporteManual, dietasAuto);
-        const plusAsistencia = redondear(diasTrabajados * numero(config.plusAsistenciaDia));
+        const dietas = dietasAuto;
+        const ingresosAdicionales = redondear(numero(config.ingresosAdicionalesImporte));
+        const plusAsistencia = config.plusAsistenciaActivo ? redondear(diasTrabajados * numero(config.plusAsistenciaDia)) : 0;
         const complementoPersonal = config.complementoPersonalActivo ? numero(config.complementoPersonal) : 0;
-        const pagasExtras = redondear(numero(config.pagasExtrasMensual) + numero(config.incidencias.ajustePagasExtras));
+        const pagasExtras = redondear(numero(config.pagasExtrasMensual));
         const prestacionEnfermedad = numero(config.incidencias.prestacionEnfermedad);
         const complementoIt = numero(config.incidencias.complementoIt);
 
@@ -494,21 +486,20 @@ document.addEventListener("DOMContentLoaded", () => {
             devengosSalariales.prestacionEnfermedad,
             devengosSalariales.complementoIt
         ]));
-        const totalNoSalarial = redondear(dietas);
+        const totalNoSalarial = redondear(dietas + ingresosAdicionales);
         const totalDevengado = redondear(totalSalarial + totalNoSalarial);
 
         const remuneracionMensualAuto = redondear(totalSalarial - pagasExtras - numero(config.salariosEspecie) - prestacionEnfermedad - complementoIt);
         const prorrataBasesAuto = redondear(pagasExtras * 2.0165);
-        const baseItAuto = numero(config.incidencias.baseIt) || numero(config.baseIncapacidadTemporalManual);
-        const remuneracionMensual = valorBaseManual(config.remuneracionMensualManual, remuneracionMensualAuto);
-        const prorrataBases = valorBaseManual(config.prorrataBasesManual, prorrataBasesAuto);
-        const baseIt = valorBaseManual(config.baseIncapacidadTemporalManual, baseItAuto);
+        const baseIt = numero(config.incidencias.baseIt);
+        const remuneracionMensual = remuneracionMensualAuto;
+        const prorrataBases = prorrataBasesAuto;
         const baseCcAuto = redondear(remuneracionMensual + prorrataBases + baseIt);
         const baseCpAuto = redondear(baseCcAuto + horasExtraImporte);
-        const baseIrpfAuto = redondear(totalDevengado - dietas - numero(config.salariosEspecie));
-        const baseCc = valorBaseManual(config.baseContingenciasComunesManual, baseCcAuto);
-        const baseCp = valorBaseManual(config.baseContingenciasProfesionalesManual, baseCpAuto);
-        const baseIrpf = valorBaseManual(config.baseIrpfManual, baseIrpfAuto);
+        const baseIrpfAuto = redondear(totalDevengado - dietas - ingresosAdicionales - numero(config.salariosEspecie));
+        const baseCc = baseCcAuto;
+        const baseCp = baseCpAuto;
+        const baseIrpf = baseIrpfAuto;
 
         const aportaciones = {
             contingenciasComunes: redondear(baseCc * numero(config.tiposTrabajador.contingenciasComunes) / 100),
@@ -546,6 +537,7 @@ document.addEventListener("DOMContentLoaded", () => {
             horasArticulo11,
             dietasAuto,
             dietas,
+            ingresosAdicionales,
             devengosSalariales,
             totalSalarial,
             totalNoSalarial,
@@ -572,7 +564,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function calcularYMostrar(mostrarAviso = false) {
         ultimoCalculo = calcularNomina();
         renderResumen(ultimoCalculo);
-        if (mostrarAviso) avisar("Nómina calculada. Revisa advertencias y ajustes manuales antes de generar la plantilla oficial.");
+        if (mostrarAviso) avisar("Nómina calculada. Revisa advertencias antes de generar la plantilla oficial.");
     }
 
     function renderResumen(calculo) {
@@ -582,9 +574,11 @@ document.addEventListener("DOMContentLoaded", () => {
             ["Días trabajados", calculo.jornada.diasTrabajados],
             ["Horas extra registradas", calculo.horasRegistradas.toFixed(2).replace(".", ",")],
             ["Dietas + pernoctas", euros(calculo.dietas)],
+            ["Ingresos adicionales", euros(calculo.ingresosAdicionales)],
             ["Salario base", euros(calculo.devengosSalariales.salarioBase)],
             ["Horas extraordinarias", euros(calculo.devengosSalariales.horasExtraImporte)],
             ["Artículo 11 convenio", euros(calculo.devengosSalariales.articulo11)],
+            ["Complemento personal", euros(calculo.devengosSalariales.complementoPersonal)],
             ["Plus asistencia", euros(calculo.devengosSalariales.plusAsistencia)],
             ["A. Total devengado", euros(calculo.totalDevengado), true],
             ["Total aportaciones", euros(calculo.totalAportaciones)],
@@ -625,37 +619,38 @@ document.addEventListener("DOMContentLoaded", () => {
     function cargarNominaGuardada() {
         const periodo = obtenerPeriodoSeleccionado();
         const mapa = leerJson(STORAGE_NOMINAS, {});
-        if (!mapa[periodo]?.config) return;
+        if (!mapa[periodo]?.config) return false;
 
-        config = combinarProfundo(configInicial(), mapa[periodo].config);
+        config = normalizarConfigNomina(combinarProfundo(configInicial(), mapa[periodo].config));
         renderFormulario();
-        ultimoCalculo = mapa[periodo].calculo || null;
-        if (ultimoCalculo) renderResumen(ultimoCalculo);
+        jornadaPeriodo = leerJornadaPeriodo(periodo);
+        ultimoCalculo = calcularNomina();
+        renderResumen(ultimoCalculo);
+        return true;
     }
 
-    function aplicarEjemploJunio2026() {
-        periodoAnio.value = "2026";
-        periodoMes.value = "06";
-        config = combinarProfundo(config, {
-            irpfPorcentaje: 18,
-            horasExtraNominaImporteManual: 105,
-            articulo11ImporteManual: 420,
-            dietasImporteManual: 171.85,
-            remuneracionMensualManual: 2446.69,
-            prorrataBasesManual: 271.89,
-            baseContingenciasComunesManual: 2718.58,
-            baseContingenciasProfesionalesManual: 2823.58,
-            baseIrpfManual: 2548.26,
-            ajusteManualBases: true,
-            incidencias: {
-                diasTrabajadosManual: 17,
-                diasCobrados: 30
+    function cambiarPeriodoNomina() {
+        if (modulo.hidden) return;
+
+        const cargada = cargarNominaGuardada();
+        cargarDatosJornada(false);
+
+        if (cargada) {
+            if (ultimoCalculo) {
+                preview.innerHTML = renderNominaOficial(ultimoCalculo);
+                previewWrap.hidden = true;
             }
-        });
+            avisar(`Nómina guardada del periodo ${obtenerPeriodoSeleccionado()} cargada.`);
+            return;
+        }
+
+        config = limpiarDatosPeriodo(cargarConfig());
         renderFormulario();
-        cargarDatosJornada();
-        calcularYMostrar();
-        avisar("Modo ejemplo junio 2026 aplicado. Usa ajustes manuales para reproducir la nómina oficial de referencia.");
+        ultimoCalculo = null;
+        resumen.innerHTML = "";
+        preview.innerHTML = "";
+        previewWrap.hidden = true;
+        avisar(`Periodo ${obtenerPeriodoSeleccionado()} sin nómina guardada. Datos de nómina en blanco.`);
     }
 
     function mostrarPreviewNomina(mostrarAviso = false) {
@@ -745,7 +740,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <p class="nominaSubtitulo">Indemnizaciones por traslados, suspensiones o despidos</p>
                         ${conceptoLinea("Traslados, suspensiones o despidos", 0)}
                         <p class="nominaSubtitulo">Otras percepciones no salariales</p>
-                        ${conceptoLinea("Otras percepciones", 0)}
+                        ${conceptoLinea(config.ingresosAdicionalesDescripcion || "INGRESOS ADICIONALES", calculo.ingresosAdicionales)}
                     </div>
                     <div class="nominaTotalDevengado">
                         <span>A. TOTAL DEVENGADO</span><span class="cajaImporte">${importeNomina(calculo.totalDevengado)}</span>
@@ -850,7 +845,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const lista = [];
         if (!jornada.datos.length) lista.push("No hay datos de jornada guardados para este periodo.");
         if (jornada.incompletos.length) lista.push(`Hay días con horas incompletas: ${jornada.incompletos.join(", ")}.`);
-        if (config.ajusteManualBases) lista.push("Ajuste manual de bases activado.");
         if (numero(config.salarioDiario) <= 0) lista.push("Revisa el salario diario.");
         if (numero(config.valorHoraExtra) < 0) lista.push("Revisa el valor de hora extraordinaria.");
         if (numero(config.irpfPorcentaje) < 0) lista.push("Revisa el porcentaje de IRPF.");
@@ -863,10 +857,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function valorManual(valor, automatico) {
         return valor === "" || valor === null || Number.isNaN(Number(valor)) ? redondear(automatico) : redondear(numero(valor));
-    }
-
-    function valorBaseManual(valor, automatico) {
-        return config.ajusteManualBases ? valorManual(valor, automatico) : redondear(automatico);
     }
 
     function numero(valor) {
@@ -917,3 +907,4 @@ document.addEventListener("DOMContentLoaded", () => {
         avisos.textContent = mensaje || "";
     }
 });
+
