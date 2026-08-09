@@ -780,17 +780,30 @@ document.addEventListener("DOMContentLoaded", () => {
         mostrarPreviewNomina(false);
         await guardarNominaActual();
         previewWrap.hidden = false;
+        prepararRaizImpresionNomina();
         document.documentElement.classList.add("imprimiendoNomina");
         document.body.classList.add("imprimiendoNomina");
         const limpiar = () => {
             document.documentElement.classList.remove("imprimiendoNomina");
             document.body.classList.remove("imprimiendoNomina");
+            document.getElementById("nominaPrintRoot")?.remove();
         };
         window.addEventListener("afterprint", limpiar, { once: true });
         setTimeout(() => {
             window.print();
             setTimeout(limpiar, 90000);
         }, 150);
+    }
+
+    function prepararRaizImpresionNomina() {
+        document.getElementById("nominaPrintRoot")?.remove();
+        const nomina = preview.querySelector(".nominaOficial");
+        if (!nomina) return;
+
+        const raiz = document.createElement("div");
+        raiz.id = "nominaPrintRoot";
+        raiz.appendChild(nomina.cloneNode(true));
+        document.body.appendChild(raiz);
     }
 
     function renderNominaOficial(calculo) {

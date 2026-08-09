@@ -137,6 +137,10 @@
     background:#e9eef5;
 }
 
+#nominaPrintRoot{
+    display:none;
+}
+
 .nominaOficial{
     --nomina-azul:#3436b3;
     --nomina-celeste:#b8dcf4;
@@ -471,6 +475,26 @@
 }
 
 @media print{
+    html.imprimiendoNomina body *{
+        visibility:hidden !important;
+    }
+
+    html.imprimiendoNomina #nominaPrintRoot,
+    html.imprimiendoNomina #nominaPrintRoot *{
+        visibility:visible !important;
+    }
+
+    html.imprimiendoNomina #nominaPrintRoot{
+        display:block !important;
+        position:absolute !important;
+        left:0 !important;
+        top:0 !important;
+        width:100% !important;
+        margin:0 !important;
+        padding:0 !important;
+        background:white !important;
+    }
+
     html.imprimiendoNomina,
     html.imprimiendoNomina body{
         margin:0 !important;
@@ -529,52 +553,91 @@
 
     body.imprimiendoNomina .nominaOficial{
         width:100%;
-        max-width:190mm;
+        max-width:188mm;
         margin:0 auto !important;
         min-height:auto;
         padding:0;
-        font-size:8.1pt;
-        line-height:1.02;
+        font-size:7.45pt;
+        line-height:0.98;
         box-shadow:none;
         page-break-inside:avoid;
         overflow:visible;
     }
 
-    body.imprimiendoNomina .nominaLogo{
-        height:15mm;
-        margin-bottom:2mm;
+    html.imprimiendoNomina #nominaPrintRoot .nominaOficial{
+        width:100% !important;
+        max-width:188mm !important;
+        margin:0 auto !important;
+        min-height:auto !important;
+        padding:0 !important;
+        font-size:7.45pt !important;
+        line-height:0.98 !important;
+        box-shadow:none !important;
+        page-break-inside:avoid !important;
+        overflow:visible !important;
     }
 
-    body.imprimiendoNomina .nominaLogoMarca{
-        font-size:24pt;
+    body.imprimiendoNomina .nominaLogo,
+    html.imprimiendoNomina #nominaPrintRoot .nominaLogo{
+        height:12mm;
+        margin-bottom:1.2mm;
+    }
+
+    body.imprimiendoNomina .nominaLogoMarca,
+    html.imprimiendoNomina #nominaPrintRoot .nominaLogoMarca{
+        font-size:20pt;
     }
 
     body.imprimiendoNomina .nominaInfoLinea,
     body.imprimiendoNomina .conceptoLinea,
     body.imprimiendoNomina .deduccionLinea,
-    body.imprimiendoNomina .baseLinea{
-        min-height:3.5mm;
+    body.imprimiendoNomina .baseLinea,
+    html.imprimiendoNomina #nominaPrintRoot .nominaInfoLinea,
+    html.imprimiendoNomina #nominaPrintRoot .conceptoLinea,
+    html.imprimiendoNomina #nominaPrintRoot .deduccionLinea,
+    html.imprimiendoNomina #nominaPrintRoot .baseLinea{
+        min-height:3.05mm;
     }
 
-    body.imprimiendoNomina .nominaDevengos{
-        min-height:72mm;
+    body.imprimiendoNomina .nominaDevengos,
+    html.imprimiendoNomina #nominaPrintRoot .nominaDevengos{
+        min-height:63mm;
     }
 
-    body.imprimiendoNomina .nominaDeducciones{
-        min-height:54mm;
+    body.imprimiendoNomina .nominaDeducciones,
+    html.imprimiendoNomina #nominaPrintRoot .nominaDeducciones{
+        min-height:43mm;
+        padding:1mm 1.5mm;
     }
 
-    body.imprimiendoNomina .deduccionDerecha{
-        padding-top:5mm;
+    body.imprimiendoNomina .deduccionDerecha,
+    html.imprimiendoNomina #nominaPrintRoot .deduccionDerecha{
+        padding-top:2mm;
     }
 
-    body.imprimiendoNomina .nominaFirmaRecibi{
-        margin-top:3mm;
-        min-height:14mm;
+    body.imprimiendoNomina .nominaFirmaRecibi,
+    html.imprimiendoNomina #nominaPrintRoot .nominaFirmaRecibi{
+        margin-top:2mm;
+        min-height:10mm;
+    }
+
+    html.imprimiendoNomina #nominaPrintRoot .nominaBasesGrid{
+        padding:1.2mm;
+        gap:1.2mm;
+    }
+
+    html.imprimiendoNomina #nominaPrintRoot .tablaEmpresa{
+        font-size:7pt;
+    }
+
+    html.imprimiendoNomina #nominaPrintRoot .nominaSeccionTitulo .azul,
+    html.imprimiendoNomina #nominaPrintRoot .nominaSeccionTitulo .totales,
+    html.imprimiendoNomina #nominaPrintRoot .nominaBasesTitulo{
+        padding:0.9mm 1.4mm;
     }
 
     @page{
         size:A4 portrait;
-        margin:10mm;
+        margin:9mm 11mm;
     }
 }
