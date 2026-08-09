@@ -777,9 +777,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function imprimirNomina() {
+        const ventanaImpresion = window.open("", "_blank");
+
+        if (ventanaImpresion) {
+            ventanaImpresion.document.open();
+            ventanaImpresion.document.write(`<!doctype html><html lang="es"><head><meta charset="UTF-8"><title>Preparando n?mina</title></head><body>Preparando n?mina...</body></html>`);
+            ventanaImpresion.document.close();
+        }
+
         mostrarPreviewNomina(false);
         await guardarNominaActual();
         previewWrap.hidden = false;
+
+        const nomina = preview.querySelector(".nominaOficial");
+        if (!nomina) return;
+
+        if (ventanaImpresion) {
+            escribirDocumentoImpresionNomina(ventanaImpresion, nomina.outerHTML);
+            return;
+        }
+
         prepararRaizImpresionNomina();
         document.documentElement.classList.add("imprimiendoNomina");
         document.body.classList.add("imprimiendoNomina");
@@ -793,6 +810,87 @@ document.addEventListener("DOMContentLoaded", () => {
             window.print();
             setTimeout(limpiar, 90000);
         }, 150);
+    }
+
+    function escribirDocumentoImpresionNomina(ventana, htmlNomina) {
+        const cssVersion = document.querySelector('link[href^="nomina.css"]')?.getAttribute("href") || "nomina.css";
+        ventana.document.open();
+        ventana.document.write(`<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N?mina</title>
+    <link rel="stylesheet" href="${cssVersion}">
+    <style>${cssImpresionNominaAislada()}</style>
+</head>
+<body class="documentoNominaAislado">
+    ${htmlNomina}
+    <script>
+        window.addEventListener('load', function(){
+            setTimeout(function(){ window.print(); }, 350);
+        });
+    <\/script>
+</body>
+</html>`);
+        ventana.document.close();
+    }
+
+    function cssImpresionNominaAislada() {
+        return `
+            html, body{
+                margin:0 !important;
+                padding:0 !important;
+                background:white !important;
+                width:100% !important;
+                overflow:visible !important;
+            }
+            body.documentoNominaAislado{
+                display:block !important;
+            }
+            .documentoNominaAislado .nominaOficial{
+                width:188mm !important;
+                max-width:188mm !important;
+                min-height:auto !important;
+                margin:0 auto !important;
+                padding:0 !important;
+                box-shadow:none !important;
+                font-size:7.25pt !important;
+                line-height:0.96 !important;
+                overflow:visible !important;
+                page-break-inside:avoid !important;
+                break-inside:avoid !important;
+            }
+            .documentoNominaAislado .nominaLogo{height:11mm !important;margin-bottom:1mm !important;}
+            .documentoNominaAislado .nominaLogoMarca{font-size:19pt !important;}
+            .documentoNominaAislado .nominaLogoMarca small{font-size:7.5pt !important;}
+            .documentoNominaAislado .nominaInfoLinea,
+            .documentoNominaAislado .conceptoLinea,
+            .documentoNominaAislado .deduccionLinea,
+            .documentoNominaAislado .baseLinea{min-height:2.8mm !important;}
+            .documentoNominaAislado .nominaTituloCaja span:first-child{font-size:7.8pt !important;padding:0.7mm 1.1mm !important;}
+            .documentoNominaAislado .nominaTituloCaja span:last-child{font-size:5.8pt !important;}
+            .documentoNominaAislado .nominaPeriodo{font-size:7.1pt !important;margin:0.5mm 0 !important;gap:0.5mm !important;}
+            .documentoNominaAislado .nominaSeccionTitulo .azul,
+            .documentoNominaAislado .nominaSeccionTitulo .totales,
+            .documentoNominaAislado .nominaBasesTitulo{padding:0.7mm 1mm !important;font-size:7.2pt !important;}
+            .documentoNominaAislado .nominaDevengos{min-height:58mm !important;}
+            .documentoNominaAislado .nominaDeducciones{min-height:38mm !important;padding:0.8mm 1.2mm !important;}
+            .documentoNominaAislado .deduccionDerecha{padding-top:1mm !important;}
+            .documentoNominaAislado .nominaTotalesDeduccion{margin-top:1.4mm !important;}
+            .documentoNominaAislado .nominaFirmaRecibi{margin-top:1.2mm !important;min-height:8mm !important;}
+            .documentoNominaAislado .nominaBasesGrid{padding:0.8mm !important;gap:0.8mm !important;}
+            .documentoNominaAislado .tablaEmpresa{font-size:6.55pt !important;}
+            .documentoNominaAislado .tablaEmpresa th,
+            .documentoNominaAislado .tablaEmpresa td{padding:0.2mm 0.45mm !important;}
+            .documentoNominaAislado h4{font-size:7.4pt !important;margin:0 0 0.8mm !important;}
+            .documentoNominaAislado .nominaSubtitulo{margin:0.6mm 0 !important;}
+            @page{size:A4 portrait;margin:8mm 11mm;}
+            @media print{
+                html,body{margin:0 !important;padding:0 !important;}
+                .nominaOficial{page-break-after:avoid !important;}
+            }
+        `;
     }
 
     function prepararRaizImpresionNomina() {
