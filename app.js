@@ -37,7 +37,7 @@
 
     const STORAGE_JORNADAS = "jornadasPorPeriodo";
     const STORAGE_PERIODO_ACTIVO = "periodoActivo";
-    const APP_VERSION = "20260809-5";
+    const APP_VERSION = "20260809-6";
     const RETRASO_SINCRONIZACION_MS = 1500;
     let periodoEnPantalla = "";
     let temporizadorSincronizacion = null;

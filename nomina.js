@@ -855,36 +855,36 @@ document.addEventListener("DOMContentLoaded", () => {
                 margin:0 auto !important;
                 padding:0 !important;
                 box-shadow:none !important;
-                font-size:7.25pt !important;
-                line-height:0.96 !important;
+                font-size:7.65pt !important;
+                line-height:1.0 !important;
                 overflow:visible !important;
                 page-break-inside:avoid !important;
                 break-inside:avoid !important;
             }
-            .documentoNominaAislado .nominaLogo{height:11mm !important;margin-bottom:1mm !important;}
-            .documentoNominaAislado .nominaLogoMarca{font-size:19pt !important;}
-            .documentoNominaAislado .nominaLogoMarca small{font-size:7.5pt !important;}
+            .documentoNominaAislado .nominaLogo{height:13mm !important;margin-bottom:1.2mm !important;}
+            .documentoNominaAislado .nominaLogoMarca{font-size:21pt !important;}
+            .documentoNominaAislado .nominaLogoMarca small{font-size:8.2pt !important;}
             .documentoNominaAislado .nominaInfoLinea,
             .documentoNominaAislado .conceptoLinea,
             .documentoNominaAislado .deduccionLinea,
-            .documentoNominaAislado .baseLinea{min-height:2.8mm !important;}
-            .documentoNominaAislado .nominaTituloCaja span:first-child{font-size:7.8pt !important;padding:0.7mm 1.1mm !important;}
-            .documentoNominaAislado .nominaTituloCaja span:last-child{font-size:5.8pt !important;}
-            .documentoNominaAislado .nominaPeriodo{font-size:7.1pt !important;margin:0.5mm 0 !important;gap:0.5mm !important;}
+            .documentoNominaAislado .baseLinea{min-height:3.05mm !important;}
+            .documentoNominaAislado .nominaTituloCaja span:first-child{font-size:8.1pt !important;padding:0.8mm 1.2mm !important;}
+            .documentoNominaAislado .nominaTituloCaja span:last-child{font-size:6.1pt !important;}
+            .documentoNominaAislado .nominaPeriodo{font-size:7.4pt !important;margin:0.7mm 0 !important;gap:0.7mm !important;}
             .documentoNominaAislado .nominaSeccionTitulo .azul,
             .documentoNominaAislado .nominaSeccionTitulo .totales,
-            .documentoNominaAislado .nominaBasesTitulo{padding:0.7mm 1mm !important;font-size:7.2pt !important;}
-            .documentoNominaAislado .nominaDevengos{min-height:58mm !important;}
-            .documentoNominaAislado .nominaDeducciones{min-height:38mm !important;padding:0.8mm 1.2mm !important;}
-            .documentoNominaAislado .deduccionDerecha{padding-top:1mm !important;}
-            .documentoNominaAislado .nominaTotalesDeduccion{margin-top:1.4mm !important;}
-            .documentoNominaAislado .nominaFirmaRecibi{margin-top:1.2mm !important;min-height:8mm !important;}
-            .documentoNominaAislado .nominaBasesGrid{padding:0.8mm !important;gap:0.8mm !important;}
-            .documentoNominaAislado .tablaEmpresa{font-size:6.55pt !important;}
+            .documentoNominaAislado .nominaBasesTitulo{padding:0.85mm 1.1mm !important;font-size:7.5pt !important;}
+            .documentoNominaAislado .nominaDevengos{min-height:64mm !important;}
+            .documentoNominaAislado .nominaDeducciones{min-height:44mm !important;padding:1mm 1.3mm !important;}
+            .documentoNominaAislado .deduccionDerecha{padding-top:2mm !important;}
+            .documentoNominaAislado .nominaTotalesDeduccion{margin-top:1.8mm !important;}
+            .documentoNominaAislado .nominaFirmaRecibi{margin-top:1.8mm !important;min-height:12mm !important;}
+            .documentoNominaAislado .nominaBasesGrid{padding:1mm !important;gap:1mm !important;}
+            .documentoNominaAislado .tablaEmpresa{font-size:6.85pt !important;}
             .documentoNominaAislado .tablaEmpresa th,
-            .documentoNominaAislado .tablaEmpresa td{padding:0.2mm 0.45mm !important;}
-            .documentoNominaAislado h4{font-size:7.4pt !important;margin:0 0 0.8mm !important;}
-            .documentoNominaAislado .nominaSubtitulo{margin:0.6mm 0 !important;}
+            .documentoNominaAislado .tablaEmpresa td{padding:0.25mm 0.5mm !important;}
+            .documentoNominaAislado h4{font-size:7.7pt !important;margin:0 0 1mm !important;}
+            .documentoNominaAislado .nominaSubtitulo{margin:0.8mm 0 !important;}
             @page{size:A4 portrait;margin:8mm 11mm;}
             @media print{
                 html,body{margin:0 !important;padding:0 !important;}
