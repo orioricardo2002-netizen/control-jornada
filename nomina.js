@@ -1,7 +1,12 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
+    const SUPABASE_URL = "https://dpdlcrechuymojbdbtoi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_hVtiEaNhrljcdvlwGVevQg_Dn1jn5pd";
     const STORAGE_JORNADAS = "jornadasPorPeriodo";
     const STORAGE_NOMINA_CONFIG = "nominaConfigLaboral";
     const STORAGE_NOMINAS = "nominasPorPeriodo";
+    const supabaseNomina = window.supabase
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+        : null;
 
     const btnNomina = document.getElementById("btnNomina");
     const modulo = document.getElementById("nominaModulo");
@@ -28,11 +33,12 @@
 
     renderFormulario();
 
-    btnNomina.addEventListener("click", () => {
+    btnNomina.addEventListener("click", async () => {
         modulo.hidden = !modulo.hidden;
         if (!modulo.hidden) {
+            await cargarConfigNube();
             cargarDatosJornada();
-            if (!cargarNominaGuardada()) {
+            if (!(await cargarNominaGuardada())) {
                 config = limpiarDatosPeriodo(cargarConfig());
                 renderFormulario();
                 ultimoCalculo = null;
@@ -57,8 +63,8 @@
         calcularYMostrar(true);
     });
 
-    btnGuardar.addEventListener("click", () => {
-        guardarNominaActual();
+    btnGuardar.addEventListener("click", async () => {
+        await guardarNominaActual();
     });
 
     btnPrevisualizar?.addEventListener("click", () => {
@@ -598,42 +604,62 @@
         avisar(calculo.advertencias.join("\n"));
     }
 
-    function guardarNominaActual() {
+    async function guardarNominaActual() {
         if (!ultimoCalculo) {
             calcularYMostrar();
         }
 
-        const mapa = leerJson(STORAGE_NOMINAS, {});
-        mapa[ultimoCalculo.periodo] = {
+        const registro = {
             periodo: ultimoCalculo.periodo,
             config,
             jornada: ultimoCalculo.jornada,
             calculo: ultimoCalculo,
             guardadoEn: new Date().toISOString()
         };
-        localStorage.setItem(STORAGE_NOMINAS, JSON.stringify(mapa));
+
+        guardarNominaLocal(registro);
         guardarConfig(config);
-        avisar(`Nómina ${ultimoCalculo.periodo} guardada.`);
+        const guardadaEnNube = await guardarNominaEnNube(registro);
+        await guardarConfigNube();
+
+        avisar(guardadaEnNube
+            ? `Nómina ${ultimoCalculo.periodo} guardada y sincronizada en la nube.`
+            : `Nómina ${ultimoCalculo.periodo} guardada en este dispositivo. No se pudo sincronizar la nómina en la nube.`);
     }
 
-    function cargarNominaGuardada() {
-        const periodo = obtenerPeriodoSeleccionado();
+    function guardarNominaLocal(registro) {
         const mapa = leerJson(STORAGE_NOMINAS, {});
-        if (!mapa[periodo]?.config) return false;
+        mapa[registro.periodo] = registro;
+        localStorage.setItem(STORAGE_NOMINAS, JSON.stringify(mapa));
+    }
 
-        config = normalizarConfigNomina(combinarProfundo(configInicial(), mapa[periodo].config));
+    async function cargarNominaGuardada() {
+        const periodo = obtenerPeriodoSeleccionado();
+        const registroNube = await cargarNominaDesdeNube(periodo);
+        const mapa = leerJson(STORAGE_NOMINAS, {});
+        const registro = registroNube || mapa[periodo];
+        if (!registro?.config) return false;
+
+        if (registroNube) {
+            guardarNominaLocal(registroNube);
+        }
+
+        config = normalizarConfigNomina(combinarProfundo(configInicial(), registro.config));
         renderFormulario();
-        jornadaPeriodo = leerJornadaPeriodo(periodo);
+        jornadaPeriodo = registro.jornada?.periodo === periodo
+            ? registro.jornada
+            : leerJornadaPeriodo(periodo);
         ultimoCalculo = calcularNomina();
         renderResumen(ultimoCalculo);
         return true;
     }
 
-    function cambiarPeriodoNomina() {
+    async function cambiarPeriodoNomina() {
         if (modulo.hidden) return;
 
-        const cargada = cargarNominaGuardada();
+        await cargarConfigNube();
         cargarDatosJornada(false);
+        const cargada = await cargarNominaGuardada();
 
         if (cargada) {
             if (ultimoCalculo) {
@@ -653,6 +679,91 @@
         avisar(`Periodo ${obtenerPeriodoSeleccionado()} sin nómina guardada. Datos de nómina en blanco.`);
     }
 
+    async function obtenerUsuarioNomina() {
+        if (!supabaseNomina) return null;
+        const { data, error } = await supabaseNomina.auth.getSession();
+        if (error) return null;
+        return data?.session?.user || null;
+    }
+
+    async function cargarConfigNube() {
+        const user = await obtenerUsuarioNomina();
+        if (!user) return false;
+
+        const { data, error } = await supabaseNomina
+            .from("nomina_config")
+            .select("config")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (error || !data?.config) return false;
+
+        config = limpiarDatosPeriodo(normalizarConfigNomina(combinarProfundo(configInicial(), data.config)));
+        localStorage.setItem(STORAGE_NOMINA_CONFIG, JSON.stringify(config));
+        renderFormulario();
+        return true;
+    }
+
+    async function guardarConfigNube() {
+        const user = await obtenerUsuarioNomina();
+        if (!user) return false;
+
+        const { error } = await supabaseNomina
+            .from("nomina_config")
+            .upsert({
+                user_id: user.id,
+                config: configuracionGlobalNomina(config),
+                updated_at: new Date().toISOString()
+            }, {
+                onConflict: "user_id"
+            });
+
+        return !error;
+    }
+
+    async function cargarNominaDesdeNube(periodo) {
+        const user = await obtenerUsuarioNomina();
+        if (!user || !periodo) return null;
+
+        const { data, error } = await supabaseNomina
+            .from("nominas")
+            .select("periodo, config, jornada, calculo, guardado_en")
+            .eq("user_id", user.id)
+            .eq("periodo", periodo)
+            .maybeSingle();
+
+        if (error || !data) return null;
+
+        return {
+            periodo: data.periodo,
+            config: data.config,
+            jornada: data.jornada,
+            calculo: data.calculo,
+            guardadoEn: data.guardado_en
+        };
+    }
+
+    async function guardarNominaEnNube(registro) {
+        const user = await obtenerUsuarioNomina();
+        if (!user || !registro?.periodo) return false;
+
+        const { error } = await supabaseNomina
+            .from("nominas")
+            .upsert({
+                user_id: user.id,
+                periodo: registro.periodo,
+                config: registro.config,
+                jornada: registro.jornada,
+                calculo: registro.calculo,
+                guardado_en: registro.guardadoEn,
+                updated_at: new Date().toISOString()
+            }, {
+                onConflict: "user_id,periodo"
+            });
+
+        return !error;
+    }
+
     function mostrarPreviewNomina(mostrarAviso = false) {
         ultimoCalculo = calcularNomina();
         renderResumen(ultimoCalculo);
@@ -665,9 +776,9 @@
         return ultimoCalculo;
     }
 
-    function imprimirNomina() {
+    async function imprimirNomina() {
         mostrarPreviewNomina(false);
-        guardarNominaActual();
+        await guardarNominaActual();
         previewWrap.hidden = false;
         document.body.classList.add("imprimiendoNomina");
         const limpiar = () => document.body.classList.remove("imprimiendoNomina");

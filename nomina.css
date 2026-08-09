@@ -145,6 +145,7 @@
     min-height:297mm;
     margin:0 auto;
     padding:10mm 13mm;
+    box-sizing:border-box;
     background:white;
     color:#111;
     font-family:Arial, Helvetica, sans-serif;
@@ -497,15 +498,52 @@
     }
 
     body.imprimiendoNomina .nominaOficial{
-        width:210mm;
-        min-height:297mm;
-        padding:8mm 10mm;
+        width:100%;
+        max-width:194mm;
+        min-height:auto;
+        padding:0;
+        font-size:8.1pt;
+        line-height:1.02;
         box-shadow:none;
         page-break-inside:avoid;
+        overflow:visible;
+    }
+
+    body.imprimiendoNomina .nominaLogo{
+        height:15mm;
+        margin-bottom:2mm;
+    }
+
+    body.imprimiendoNomina .nominaLogoMarca{
+        font-size:24pt;
+    }
+
+    body.imprimiendoNomina .nominaInfoLinea,
+    body.imprimiendoNomina .conceptoLinea,
+    body.imprimiendoNomina .deduccionLinea,
+    body.imprimiendoNomina .baseLinea{
+        min-height:3.5mm;
+    }
+
+    body.imprimiendoNomina .nominaDevengos{
+        min-height:72mm;
+    }
+
+    body.imprimiendoNomina .nominaDeducciones{
+        min-height:54mm;
+    }
+
+    body.imprimiendoNomina .deduccionDerecha{
+        padding-top:5mm;
+    }
+
+    body.imprimiendoNomina .nominaFirmaRecibi{
+        margin-top:3mm;
+        min-height:14mm;
     }
 
     @page{
         size:A4 portrait;
-        margin:0;
+        margin:8mm;
     }
 }
