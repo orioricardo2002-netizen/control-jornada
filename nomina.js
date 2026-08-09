@@ -780,12 +780,16 @@ document.addEventListener("DOMContentLoaded", () => {
         mostrarPreviewNomina(false);
         await guardarNominaActual();
         previewWrap.hidden = false;
+        document.documentElement.classList.add("imprimiendoNomina");
         document.body.classList.add("imprimiendoNomina");
-        const limpiar = () => document.body.classList.remove("imprimiendoNomina");
+        const limpiar = () => {
+            document.documentElement.classList.remove("imprimiendoNomina");
+            document.body.classList.remove("imprimiendoNomina");
+        };
         window.addEventListener("afterprint", limpiar, { once: true });
         setTimeout(() => {
             window.print();
-            setTimeout(limpiar, 1500);
+            setTimeout(limpiar, 90000);
         }, 150);
     }
 

@@ -471,6 +471,36 @@
 }
 
 @media print{
+    html.imprimiendoNomina,
+    html.imprimiendoNomina body{
+        margin:0 !important;
+        padding:0 !important;
+        width:auto !important;
+        min-width:0 !important;
+        overflow:visible !important;
+        background:white !important;
+    }
+
+    html.imprimiendoNomina body > :not(.container){
+        display:none !important;
+    }
+
+    html.imprimiendoNomina .container > *{
+        display:none !important;
+    }
+
+    html.imprimiendoNomina #nominaModulo{
+        display:block !important;
+    }
+
+    html.imprimiendoNomina #nominaModulo > *{
+        display:none !important;
+    }
+
+    html.imprimiendoNomina #nominaModulo .nominaPreviewWrap{
+        display:block !important;
+    }
+
     body.imprimiendoNomina .container > :not(#nominaModulo),
     body.imprimiendoNomina .nominaCabeceraModulo,
     body.imprimiendoNomina .nominaAcciones,
@@ -499,7 +529,8 @@
 
     body.imprimiendoNomina .nominaOficial{
         width:100%;
-        max-width:194mm;
+        max-width:190mm;
+        margin:0 auto !important;
         min-height:auto;
         padding:0;
         font-size:8.1pt;
@@ -544,6 +575,6 @@
 
     @page{
         size:A4 portrait;
-        margin:8mm;
+        margin:10mm;
     }
 }
