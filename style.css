@@ -70,6 +70,15 @@ h1{
     font-weight:bold;
 }
 
+.versionApp{
+    color:#475569;
+    font-size:var(--text-sm);
+}
+
+.versionApp span{
+    font-weight:bold;
+}
+
 .estadoGuardado{
     display:inline-block;
     margin:var(--space-xs) 0 0;

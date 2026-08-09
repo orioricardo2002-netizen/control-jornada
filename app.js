@@ -9,6 +9,7 @@
     const btnCargar = document.getElementById("btnCargar");
     const btnPdf = document.getElementById("btnPdf");
     const btnCsv = document.getElementById("btnCsv");
+    const btnActualizarApp = document.getElementById("btnActualizarApp");
     const btnLimpiarPeriodo = document.getElementById("btnLimpiarPeriodo");
     const btnAccionesMenu = document.getElementById("btnAccionesMenu");
     const accionesMenu = document.getElementById("accionesMenu");
@@ -27,6 +28,7 @@
     const periodoAnio = document.getElementById("periodoAnio");
     const periodoActual = document.getElementById("periodoActual");
     const estadoGuardado = document.getElementById("estadoGuardado");
+    const appVersionVisible = document.getElementById("appVersionVisible");
     const observacionesFinales = document.getElementById("observacionesFinales");
     const firmaCanvas = document.getElementById("firmaCanvas");
     const firmaImagenInput = document.getElementById("firmaImagenInput");
@@ -35,7 +37,7 @@
 
     const STORAGE_JORNADAS = "jornadasPorPeriodo";
     const STORAGE_PERIODO_ACTIVO = "periodoActivo";
-    const APP_VERSION = "20260809-3";
+    const APP_VERSION = "20260809-4";
     const RETRASO_SINCRONIZACION_MS = 1500;
     let periodoEnPantalla = "";
     let temporizadorSincronizacion = null;
@@ -47,6 +49,7 @@
     // Inicializar desplegable de años dinámicamente
     inicializarSelectorAnios();
     inicializarFirma();
+    mostrarVersionApp();
     comprobarActualizacionApp();
 
     btnAccionesMenu.addEventListener("click", () => {
@@ -80,6 +83,7 @@
     window.addEventListener("afterprint", limpiarImpresion);
 
     btnCsv.addEventListener("click", exportarCSV);
+    btnActualizarApp?.addEventListener("click", forzarActualizacionApp);
 
     btnLimpiarPeriodo.addEventListener("click", limpiarPeriodo);
     btnLogin.addEventListener("click", iniciarSesion);
@@ -303,6 +307,34 @@
         } catch (error) {
             console.warn("No se pudo comprobar la versión de la app", error);
         }
+    }
+
+    function mostrarVersionApp() {
+        if (appVersionVisible) {
+            appVersionVisible.textContent = APP_VERSION;
+        }
+    }
+
+    async function forzarActualizacionApp() {
+        actualizarEstadoGuardado("Actualizando app...", "local");
+
+        try {
+            if ("serviceWorker" in navigator) {
+                const registros = await navigator.serviceWorker.getRegistrations();
+                await Promise.all(registros.map(registro => registro.unregister()));
+            }
+
+            if ("caches" in window) {
+                const claves = await caches.keys();
+                await Promise.all(claves.map(clave => caches.delete(clave)));
+            }
+        } catch (error) {
+            console.warn("No se pudo limpiar toda la caché de la app", error);
+        }
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", Date.now().toString());
+        window.location.replace(url.toString());
     }
 
     function marcarCambioLocal(fila = null) {
